@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="이서라 — 사용자의 경험과 기술의 작동 방식을 함께 고민하는 개발자."
+    />
+    <title>이서라 | Developer Resume</title>
+    <script>
+      // 첫 화면부터 저장된 테마를 적용해서 깜빡임 방지
+      try {
+        const savedTheme = localStorage.getItem("theme");
+        if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+      } catch {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      as="style"
+      crossorigin
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"
+    />
+    <link rel="stylesheet" href="global.css" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="physics.css" />
+  </head>
+  <body>
+    <button
+      class="theme-toggle"
+      type="button"
+      aria-pressed="false"
+      aria-label="다크 모드로 전환"
+    ></button>
+    <div class="read-progress" aria-hidden="true"></div>
+    <!-- 모바일: 바 바로 아래 구역. 겹 하나마다 흐림 정도가 달라서 바에 가까울수록 점점 더 흐려짐 -->
+    <div class="blur-band" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <main class="wrap">
+      <section id="top" class="hero">
+        <div class="identity">
+          <h1>
+            <a class="home-link" href="#top">LeeSeora</a>
+          </h1>
+          <!-- <span class="role">Frontend Developer</span> -->
+        </div>
+        <!-- <p class="english-copy" lang="en">
+          I care about how it feels, and how it works.
+        </p> -->
+        <h2 class="intro">
+          사용자의 경험과 기술이 연결되는 지점과 새로운 것에 관심이 많습니다.
+          디자인 실무의 경험에서 문제 해결의 범위를 개발로 확장하고 있으며,
+          배움을 바탕으로 더 나은 판단을 내리는 사람이고 싶습니다.
+        </h2>
+        <nav class="section-index" aria-label="페이지 섹션">
+          <a href="#work">Project Experience</a>
+          <a href="#skills">Skills</a>
+          <a href="#journey">Earlier Experience</a>
+          <a href="#education">Education</a>
+          <a href="#next">What’s Next</a>
+        </nav>
+      </section>
+      <section class="section" id="work">
+        <h2 class="block-title">Project Experience</h2>
+        <article class="project">
+          <div class="project-head">
+            <div class="project-title">
+              <h3>스냅픽</h3>
+              <p class="meta">
+                <span>6인 팀 · 팀장</span>
+              </p>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="project-group">
+              <!-- <h4>서비스 소개</h4> -->
+              <p class="description">
+                AI 취향 추천 기반의 사진작가 매칭 서비스
+              </p>
+            </div>
+            <section class="project-group">
+              <h4>Contributions</h4>
+              <ul>
+                <li>
+                  프로젝트를 전반을 리딩하고 Pair 단위 기능 분담 설계와 QA를
+                  CI로 자동화하여 TrunkFactor를 줄였으며 목표한 구현 일정을
+                  달성하는데 기여했습니다.
+                </li>
+                <li>
+                  프론트엔드를 담당하여 Masonry 기반 무한스크롤 탐색 피드와 사진
+                  업로드 및 관리 기능을 반응형으로 구현했습니다.
+                </li>
+                <li>
+                  Netflix GenRec 논문을 기반으로 서비스에 적합한 AI 추천 구조를
+                  기획하고, LLM 기반 사용자 취향 추론 로직을 실험하고
+                  설계했습니다.
+                </li>
+                <li>
+                  Vercel과 AWS Elastic Beanstalk 기반의 서비스 배포 및
+                  S3·CloudFront를 활용한 이미지 저장·전송 환경을 포함한
+                  프로젝트의 기반을 구축했습니다.
+                </li>
+              </ul>
+            </section>
+            <section class="project-group">
+              <h4>Lesson Learned</h4>
+              <ul>
+                <li>
+                  이미지의 상태 관리와 다양한 실패 처리 단계에 대해 배웠습니다.
+                </li>
+                <li>
+                  프론트를 맡고 있더라도 성능 개선의 지점을 더 폭 넓게
+                  고민해봐야 함을 배웠습니다.
+                </li>
+                <li>
+                  요구사항을 구현할 때 제약을 잘 설정하고 그 안에서 퍼포먼스를
+                  내는것도 중요함을 배웠습니다.
+                </li>
+              </ul>
+            </section>
+            <section class="project-group">
+              <h4>Tech Stack</h4>
+              <div class="chips">
+                <span class="chip">React</span>
+                <span class="chip">TypeScript</span>
+                <span class="chip">TanStack Query</span>
+                <span class="chip">CSS</span>
+                <span class="chip">Amazon S3</span>
+              </div>
+            </section>
+          </div>
+          <div class="project-foot">
+            <p class="project-note">
+              2026. 10. ~ 2026. 12. · 코드잇 풀스택 14기 팀 프로젝트
+            </p>
+            <div class="project-links">
+              <a
+                class="project-link"
+                href="https://github.com/codeit-fs14-part4-team1/snappick"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="스냅픽 GitHub 저장소 (새 창)"
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="currentColor"
+                    d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+                  />
+                </svg>
+              </a>
+              <a
+                class="project-link"
+                href="https://snappick.me/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="스냅픽 서비스 사이트 (새 창)"
+              >
+                <svg
+                  viewBox="0 0 32 32"
+                  width="16"
+                  height="16"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <radialGradient id="snappick-orb" cx="40%" cy="34%" r="78%">
+                      <stop offset="0" stop-color="#2c3424" />
+                      <stop offset="0.5" stop-color="#454e39" />
+                      <stop offset="0.85" stop-color="#626c56" />
+                      <stop offset="1" stop-color="#58614c" />
+                    </radialGradient>
+                    <linearGradient
+                      id="snappick-sage"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop offset="0" stop-color="#e8eed4" />
+                      <stop offset="1" stop-color="#c4cea6" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="16" cy="16" r="15.5" fill="url(#snappick-orb)" />
+                  <path
+                    d="M16 4.03L18.736 13.264L27.97 16L18.736 18.736L16 27.97L13.264 18.736L4.03 16L13.264 13.264Z"
+                    fill="url(#snappick-sage)"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </article>
+        <article class="project">
+          <div class="project-head">
+            <div class="project-title">
+              <h3>최애멍냥</h3>
+              <p class="meta">
+                <span>6인 팀</span>
+              </p>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="project-group">
+              <!-- <h4>서비스 소개</h4> -->
+              <p class="description">
+                반려동물 AI 관상 분석 포토카드 제작거래 서비스
+              </p>
+            </div>
+            <section class="project-group">
+              <h4>Contributions</h4>
+              <ul>
+                <li>풀스택을 맡았습니다.</li>
+                <li>서비스의 ERD·API를 설계하고 YAML로 문서화</li>
+                <li>
+                  트랜잭션·행 잠금·조건부 갱신 기반의 구매 및 교환 API 기능을
+                  구현하고 거래 결과 화면을 공용화
+                </li>
+                <li>
+                  Rate Limit을 넘겨 429에러가 발생하는 문제를 발견하고 라우터
+                  책임 분리로 해결
+                </li>
+                <li>React Reducer를 사용한 무한 스크롤 공통 훅 구현</li>
+              </ul>
+            </section>
+            <section class="project-group">
+              <h4>Lesson Learned</h4>
+              <ul>
+                <li>
+                  기본 인증단계의 설계가 무너지니 팀원이 원활히 개발을 할 수
+                  없는 상황이 있었습니다. 프로젝트를 진행함에 있어 적절한 계약과
+                  책임감 있는 소통이 필수적임을 배웠습니다.
+                </li>
+                <li>
+                  동시성 문제를 잠금 방식안에서만 고민하였는데, 데이터 구조로
+                  해결하는 선택지도 있음을 복기하며 알게 되었습니다. 또한 서비스
+                  도메인에 필요한 복잡도에 맞는 해결책을 선정하는것도 중요함을
+                  느꼈습니다.
+                </li>
+              </ul>
+            </section>
+            <section class="project-group">
+              <h4>Tech Stack</h4>
+              <div class="chips">
+                <span class="chip">React</span>
+                <span class="chip">JavaScript</span>
+                <span class="chip">Node.js</span>
+                <span class="chip">Prisma</span>
+                <span class="chip">Express</span>
+              </div>
+            </section>
+          </div>
+          <p class="project-note">
+            2026. 08 – 09 · 코드잇 풀스택 14기 팀 프로젝트
+          </p>
+        </article>
+        <article class="project">
+          <div class="project-head">
+            <div class="project-title">
+              <h3>무비펀드</h3>
+              <p class="meta">
+                <span>6인 팀 · 팀장</span>
+              </p>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="project-group">
+              <!-- <h4>서비스 소개</h4> -->
+              <p class="description">독립영화 펀딩 · 제작 응원 서비스</p>
+            </div>
+            <section class="project-group">
+              <h4>Contributions</h4>
+              <ul>
+                <li>풀스택, 발표, 디자인을 맡았습니다.</li>
+                <li>프로젝트 일정·디자인·QA 기준 관리 및 발표</li>
+                <li>
+                  펀딩 기능의 CRUD API 및 모달 구현 <br />펀딩 폼의 에러 표시
+                  기준 정책을 정하고 반영
+                </li>
+                <li>
+                  기존 조회 API 확장을 통해 비회원 찜 목록을 구현
+                  <br />Zustand로 전역 찜 상태를 동기화
+                </li>
+              </ul>
+            </section>
+            <section class="project-group">
+              <h4>Lesson Learned</h4>
+              <ul>
+                <li>
+                  API를 확장하여 백엔드 변경범위를 줄여 기한 내에 작업을 할 수
+                  있었지만, 이때 기존 API를 사용하는 조건이 영향을 끼칠 일은
+                  없는지를 고려해야 함을 알았습니다.
+                </li>
+                <li>
+                  잘못된 동작을 막는 것과 사용자가 실수를 되돌리는 것은 다른
+                  문제이고, 유예 시간을 둔 만큼 복구 흐름까지 함께 설계해야
+                  한다는 것을 알았습니다.
+                </li>
+              </ul>
+            </section>
+            <section class="project-group">
+              <h4>Tech Stack</h4>
+              <div class="chips">
+                <span class="chip">React</span>
+                <span class="chip">JavaScript</span>
+                <span class="chip">Zustand</span>
+                <span class="chip">Express</span>
+              </div>
+            </section>
+          </div>
+          <p class="project-note">2026. 07 · 코드잇 풀스택 14기 팀 프로젝트</p>
+        </article>
+      </section>
+      <section class="section" id="skills">
+        <h2 class="block-title">Skills</h2>
+        <section class="skillrow">
+          <h3>Overall</h3>
+          <ul>
+            <li>
+              복잡한 문제를 이해하고 핵심을 발견하여 단순한 구조로 풀어내는 것을
+              좋아합니다.
+            </li>
+            <!-- <li>
+              기술이 사람들에게 이로운 영향을 끼치는 데 필요한 복잡함을
+              들여다보는 것이 개발자의 일이라고 생각합니다.
+            </li> -->
+            <!--<li>
+              사용자의 경험과 기술이 연결되는 지점과 새로운 것에 관심이
+              많습니다.
+            </li> -->
+            <li>
+              직관을 논리로 발전시키고, 스스로 판단할 수 있는 깊이를 갖추고자
+              노력합니다.
+            </li>
+          </ul>
+        </section>
+        <section class="skillrow">
+          <h3>Communication</h3>
+          <ul>
+            <li>
+              협업에 영향을 미치는 문제를 적절한 시점에 공유하는 것이 중요하다고
+              생각합니다.
+            </li>
+            <li>
+              서로 다른 관점을 존중하며, 함께 더 나은 답을 찾아가는 과정을
+              좋아합니다.
+            </li>
+            <li>
+              다른 사람도 이해할 수 있는 형태로 전달하는 것을 중요하게
+              생각합니다.
+            </li>
+            <li>팀과 동료의 성장을 자신의 성장만큼 기쁘게 여깁니다.</li>
+          </ul>
+        </section>
+        <section class="skillrow">
+          <h3>Tech Stack</h3>
+          <ul class="stack-list">
+            <li class="chip">JavaScript</li>
+            <li class="chip">TypeScript</li>
+            <li class="chip">React</li>
+            <li class="chip">Next.js</li>
+            <li class="chip">TanStack Query</li>
+            <li class="chip">Zustand</li>
+            <li class="chip">HTML</li>
+            <li class="chip">CSS</li>
+            <li class="chip">Browser</li>
+            <li class="chip">Node.js</li>
+            <li class="chip">Express</li>
+            <li class="chip">Prisma</li>
+            <li class="chip">AWS (S3 · CloudFront · EB · RDS)</li>
+            <li class="chip">Terraform</li>
+            <li class="chip">OpenAI API (LLM · Embeddings)</li>
+            <li class="chip">Git</li>
+            <li class="chip">GitHub Actions</li>
+            <li class="chip">Figma</li>
+          </ul>
+        </section>
+        <!-- 스택별 설명 (잠시 뺌)
+        <section class="skillrow">
+          <h3>JavaScript / TypeScript</h3>
+          <p>
+            배열·객체 데이터를 가공하고 비동기 작업의 진행 상태와 오류를
+            제어하는 로직을 작성했습니다. 상태와 API 데이터의 타입을 정의하고
+            입력 검증 및 예외 처리를 구현했습니다.
+          </p>
+        </section>
+        <section class="skillrow">
+          <h3>React</h3>
+          <p>
+            컴포넌트의 책임과 상태 관리 범위를 구분하고, props와 콜백으로 동작을
+            연결했습니다. 커스텀 훅으로 비동기 요청과 무한 스크롤 로직을
+            분리했습니다.
+          </p>
+        </section>
+        <section class="skillrow">
+          <h3>TanStack Query / Zustand</h3>
+          <p>
+            Query Key의 데이터 범위와 무효화 범위를 설계하고 낙관적 업데이트,
+            직접 캐시 갱신을 적용했습니다. Zustand로 여러 화면의 찜 상태를
+            공유하고 저장했습니다.
+          </p>
+        </section>
+        <section class="skillrow">
+          <h3>HTML / CSS / Browser</h3>
+          <p>
+            Flexbox 기반 Masonry 및 반응형 화면을 구현했습니다. Object URL,
+            XHR을 활용한 이미지 미리보기와 업로드 진행률을 구현했습니다.
+          </p>
+        </section>
+        <section class="skillrow">
+          <h3>Node.js / Prisma</h3>
+          <p>
+            레이어드 구조로 거래 API를 구현하며 트랜잭션, 행 잠금과 조건부
+            갱신을 적용하고 HTTP 동시 요청을 검증했습니다.
+          </p>
+        </section>
+        <section class="skillrow">
+          <h3>Git / Figma</h3>
+          <p>
+            PR과 코드 리뷰를 통해 구현 내용을 공유하고, 공용 컴포넌트의 사용
+            방법 및 API 인터페이스를 문서화했습니다. Figma로 사용자 화면과 작업
+            흐름을 정리했습니다.
+          </p>
+        </section>
+        -->
+      </section>
+      <section class="section" id="journey">
+        <h2 class="block-title">Earlier Experience</h2>
+        <article class="experience-row">
+          <div class="project-title">
+            <h3>AROSE</h3>
+            <p class="meta">Founder / Designer</p>
+          </div>
+          <p class="description">1인 디자인 스튜디오</p>
+          <ul>
+            <li>기업 및 브랜드의 웹사이트 기획·디자인·제작</li>
+            <li>
+              브랜드 기획, 패키지 디자인, 촬영 디렉팅, 콘텐츠 제작 등 다양한
+              프로젝트를 수행
+            </li>
+            <li>고객과의 직접적인 소통부터 결과물 납품까지 전 과정을 운영</li>
+          </ul>
+        </article>
+        <article class="experience-row">
+          <div class="project-title">
+            <h3>Deeply</h3>
+            <p class="meta">Product Designer</p>
+          </div>
+          <p class="description">AI 기반 소리 분석 솔루션 스타트업</p>
+          <ul>
+            <li>하드웨어와 연동되는 보안 모니터링 서비스의 UI 설계</li>
+            <li>
+              실제 사용자의 피드백을 통해 기술이 제품으로 구체화되는 과정과
+              서비스 개선 방향을 고민
+            </li>
+          </ul>
+        </article>
+        <article class="experience-row">
+          <div class="project-title">
+            <h3>부산국제연극제</h3>
+            <p class="meta">Visual Designer</p>
+          </div>
+          <p class="description">제16회 부산국제연극제 축제 디자인</p>
+          <ul>
+            <li>
+              부산국제연극제의 메인 비주얼 및 온·오프라인 홍보물 전반을 디자인
+            </li>
+            <li>
+              행사 기간에는 뉴스레터, SNS 콘텐츠와 관객 참여형 이벤트를 기획하고
+              운영
+            </li>
+          </ul>
+        </article>
+      </section>
+      <section class="section" id="education">
+        <h2 class="block-title">Education</h2>
+        <article class="experience-row">
+          <h3>코드잇 스프린트</h3>
+          <p>
+            클라우드 기반 풀스택 엔지니어 부트캠프 14기 수료<br />
+            2026. 05. 07 – 2026. 12. 03 · 총 1,250시간<br />
+            K-Digital Training · NCS 응용SW엔지니어링
+          </p>
+        </article>
+        <article class="experience-row">
+          <h3>한양사이버대학교</h3>
+          <p>시각디자인학과 3학년 · 휴학</p>
+        </article>
+      </section>
+      <section class="next" id="next">
+        <h2>
+          What’s the<br />
+          next dot?
+        </h2>
+        <p>
+          좋은 동료들과 새로운 문제를 발견하고, 더 나은 해결책을 만들어가고
+          싶습니다.
+        </p>
+        <ul class="contact-links">
+          <li><a href="mailto:shoooongs@gmail.com">Email</a></li>
+          <li>
+            <a
+              href="https://github.com/shoooongs"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub</a
+            >
+          </li>
+          <li>
+            <!-- TODO: 링크드인 프로필 주소로 바꾸기 -->
+            <a
+              href="https://www.linkedin.com/in/seora-lee-188b92168/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >LinkedIn</a
+            >
+          </li>
+          <li>
+            <!-- 이력서 파일(resume.pdf)을 이 폴더에 넣으면 연결됨 -->
+            <a href="resume.pdf" target="_blank" rel="noopener noreferrer"
+              >Resume</a
+            >
+          </li>
+        </ul>
+      </section>
+    </main>
+    <!-- Matter.js 물리 효과는 잠시 꺼둠. 다시 켜려면 아래 두 줄 주석 해제
+    <script src="vendor/matter.min.js"></script>
+    <script src="physics.js"></script>
+    -->
+    <script src="main.js"></script>
+  </body>
+</html>
