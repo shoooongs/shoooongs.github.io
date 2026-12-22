@@ -467,5 +467,17 @@ themeToggle.addEventListener("click", () => {
   localStorage.setItem("theme", next);
   renderThemeToggle();
 });
-prefersDark.addEventListener("change", renderThemeToggle);
+prefersDark.addEventListener("change", renderThemeToggle); // OS 설정이 바뀌면 버튼 상태도 갱신
 renderThemeToggle();
+
+// 버튼이라는 걸 알 수 있게: 페이지 로딩이 끝나면 hover 때처럼 한 번 살짝 돌았다가 돌아옴
+// (움직임 줄이기 설정을 켠 사람에게는 하지 않음)
+function hintThemeToggle() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  setTimeout(() => {
+    themeToggle.classList.add("is-hinting"); // 0.4초 동안 돌아감 (style.css transition)
+    setTimeout(() => themeToggle.classList.remove("is-hinting"), 600); // 잠깐 멈췄다 제자리로
+  }, 800); // 로딩 직후 다른 움직임과 겹치지 않게 조금 기다림
+}
+if (document.readyState === "complete") hintThemeToggle();
+else window.addEventListener("load", hintThemeToggle, { once: true });

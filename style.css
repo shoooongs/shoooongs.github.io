@@ -750,10 +750,12 @@ h1 {
 .theme-toggle[aria-pressed="true"]::before {
   transform: rotate(180deg);
 }
-.theme-toggle:hover::before {
+.theme-toggle:hover::before,
+.theme-toggle.is-hinting::before {
   transform: rotate(40deg);
 }
-.theme-toggle[aria-pressed="true"]:hover::before {
+.theme-toggle[aria-pressed="true"]:hover::before,
+.theme-toggle[aria-pressed="true"].is-hinting::before {
   transform: rotate(220deg);
 }
 .theme-toggle:focus {
