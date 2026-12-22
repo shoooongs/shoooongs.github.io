@@ -128,7 +128,10 @@
 .blur-band i:nth-child(5) {
   -webkit-backdrop-filter: blur(10px) var(--band-tone);
   backdrop-filter: blur(10px) var(--band-tone);
-  background: var(--band-lift-strong, none); /* 다크: 메뉴 바로 뒤는 진하게 가림 (global.css) */
+  background: var(
+    --band-lift-strong,
+    none
+  ); /* 다크: 메뉴 바로 뒤는 진하게 가림 (global.css) */
   --band: linear-gradient(
     var(--band-dir),
     transparent calc(var(--blur-zone) * 0.8),
@@ -820,8 +823,63 @@ h1 {
     width: auto;
     height: calc(var(--mobile-bar) + var(--blur-zone));
   }
+  /* 흐림 0번 겹 (모바일만): 1번 겹 아래 경계에 아주 옅은 흐림을 좁게 깔아 시작선이 안 보이게.
+     10px 나타남 → 13px 가장 진함 → 16px 사라짐 (띠 아래 끝에서 잰 길이). 흐림 겹보다 먼저 그려짐 */
+  .blur-band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: var(--bar-opacity, 0);
+    background: var(--band-lift, none);
+    -webkit-backdrop-filter: blur(0.5px) var(--band-tone);
+    backdrop-filter: blur(0.5px) var(--band-tone);
+    --band: linear-gradient(var(--band-dir), transparent 10px, black 13px, transparent 16px);
+    -webkit-mask-image: var(--band);
+    mask-image: var(--band);
+  }
+  /* 흐림 1·2번 겹: 모양 그대로 원래보다 8px 위로 올림 (3번 겹이 빠진 자리를 0·1·2번이 올라가 메움).
+     숫자는 띠 아래 끝에서 위로 잰 길이 (--blur-zone 40px 기준: 0.3 = 12px) */
+  .blur-band i:nth-child(1) {
+    --band: linear-gradient(
+      var(--band-dir),
+      transparent 14px,
+      black calc(var(--blur-zone) * 0.4),
+      black calc(var(--blur-zone) * 0.6),
+      transparent calc(var(--blur-zone) * 0.725)
+    ); /* 14px 나타남 → 16~24px 가장 진함 → 29px 사라짐 */
+  }
+  .blur-band i:nth-child(2) {
+    -webkit-backdrop-filter: blur(3px) var(--band-tone);
+    backdrop-filter: blur(3px) var(--band-tone);
+    --band: linear-gradient(
+      var(--band-dir),
+      transparent calc(var(--blur-zone) * 0.4),
+      black calc(var(--blur-zone) * 0.6),
+      black calc(var(--blur-zone) * 0.8),
+      transparent var(--blur-zone)
+    ); /* 16px 나타남 → 24~32px 가장 진함 → 40px 사라짐 */
+  }
+  /* 흐림 3번 겹: 모바일에서는 뺌 (0번 겹이 경계를 맡으면서 중간 단계가 없어도 됨) */
+  .blur-band i:nth-child(3) {
+    display: none;
+  }
+  /* 흐림 4번 겹: 구간 높이를 2/3로 (공통 0.6~1.2 → 가운데 0.9 기준으로 0.7~1.1) */
+  .blur-band i:nth-child(4) {
+    --band: linear-gradient(
+      var(--band-dir),
+      transparent calc(var(--blur-zone) * 0.7),
+      black calc(var(--blur-zone) * 0.8333),
+      black calc(var(--blur-zone) * 0.9667),
+      transparent calc(var(--blur-zone) * 1.1)
+    );
+  }
   .blur-band i {
     opacity: var(--bar-opacity, 0); /* 바가 나타날 때 같이 */
+  }
+  /* 흐림 5번 겹만 약하게: 공통 10px → 7px (opacity로 낮추면 안 흐린 글씨가 비쳐서 blur 값으로 조정) */
+  .blur-band i:nth-child(5) {
+    -webkit-backdrop-filter: blur(7px) var(--band-tone);
+    backdrop-filter: blur(7px) var(--band-tone);
   }
   /* PC GNB와 같은 느낌: 흐림 구역(아래 --blur-zone)은 비우고, 바 영역부터 위로 갈수록 배경색이 짙어짐.
      PC는 GNB 끝에서 배경색이 약 77%까지 올라가서, 모바일도 화면 맨 위에서 77%로 맞춤 */
@@ -837,7 +895,9 @@ h1 {
     opacity: var(--bar-opacity, 0); /* 흐림 겹과 같은 시점에 나타남 */
   }
   h1 {
-    font-size: calc(var(--hero-unit) * 5.3); /* 넓은 화면 84.8px, 좁으면 화면 폭에 맞춰 줄어듦 */
+    font-size: calc(
+      var(--hero-unit) * 5.1
+    ); /* 넓은 화면 81.6px, 좁으면 화면 폭에 맞춰 줄어듦. 단위 기준(5.3배)보다 살짝 작게 해서 폰에서 오른쪽 여유를 둠 */
     /* Compagnon은 글자 위아래로 빈 공간이 커서(위 약 0.38em, 아래 약 0.1em)
        상자를 실제 글자 높이에 맞게 깎음: 로고가 위로 붙고 소개 글과 간격이 원래처럼 */
     margin: -0.25em 0 -0.1em;
@@ -848,7 +908,9 @@ h1 {
     max-height: none;
     margin-top: 27px;
     padding: 0;
-    font-size: calc(var(--hero-unit) * 1.4); /* 로고와 같은 비율로 줄어듦 (넓은 화면 22.4px) */
+    font-size: calc(
+      var(--hero-unit) * 1.4
+    ); /* 로고와 같은 비율로 줄어듦 (넓은 화면 22.4px) */
     line-height: 1.4;
     opacity: var(--intro-opacity, 1);
   }
@@ -1023,7 +1085,7 @@ h1 {
 
 @keyframes fade-under-bar {
   to {
-    opacity: 0.5;
+    opacity: 0.8;
   }
 }
 
