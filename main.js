@@ -1,7 +1,195 @@
 const horizontalCanvas = document.querySelector(".wrap");
-const wheelSpeed = 0.4;
+const wheelSpeed = 0.3;
 const mobileQuery = window.matchMedia("(max-width: 768px)");
 const isMobile = () => mobileQuery.matches;
+
+const flowScrollers = [
+  ...document.querySelectorAll("#work > .project, .section-body"),
+];
+
+const edgeFade = 40;
+
+function updateEdgeFade(el) {
+  el.style.setProperty("--fade-top", `${el.scrollTop > 1 ? edgeFade : 0}px`);
+}
+
+flowScrollers.forEach((el) => {
+  el.addEventListener("scroll", () => updateEdgeFade(el), { passive: true });
+});
+window.addEventListener("resize", () => flowScrollers.forEach(updateEdgeFade));
+if (document.readyState === "complete") flowScrollers.forEach(updateEdgeFade);
+else
+  window.addEventListener("load", () => flowScrollers.forEach(updateEdgeFade), {
+    once: true,
+  });
+
+function gnbDistance() {
+  const gnbEdge = parseFloat(
+    getComputedStyle(horizontalCanvas).scrollPaddingLeft,
+  );
+  return Math.max(hero.offsetWidth - gnbEdge, 1);
+}
+
+function flowAnchor() {
+  const gnbEdge =
+    parseFloat(getComputedStyle(horizontalCanvas).scrollPaddingLeft) + 1;
+  const inline =
+    parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue(
+        "--section-inline",
+      ),
+    ) || 0;
+  return horizontalCanvas.getBoundingClientRect().left + gnbEdge + inline;
+}
+
+function startOf(el) {
+  return (
+    el.getBoundingClientRect().left +
+    parseFloat(getComputedStyle(el).paddingLeft)
+  );
+}
+
+function roomBelow(el) {
+  return el.scrollHeight - el.clientHeight - el.scrollTop;
+}
+
+const cornerSize = 80;
+const verticalSpeed = 0.5;
+const startPause = 60;
+const endPause = 80;
+let flowProgress = 0;
+let flowApplied = null;
+
+function buildFlow() {
+  const now = horizontalCanvas.scrollLeft;
+  const maxLeft = horizontalCanvas.scrollWidth - horizontalCanvas.clientWidth;
+  const anchor = flowAnchor();
+  let floor = 0;
+  const stops = flowScrollers.map((el, i) => {
+    const raw = i === 0 ? gnbDistance() : now + startOf(el) - anchor;
+    const at = Math.min(Math.max(raw, floor), maxLeft);
+    floor = at;
+    return { el, at, depth: Math.max(el.scrollHeight - el.clientHeight, 0) };
+  });
+  let total = 0;
+  stops.forEach((stop, i) => {
+    const nextAt = i + 1 < stops.length ? stops[i + 1].at : maxLeft;
+    stop.corner = Math.max(
+      Math.min(cornerSize, stop.depth, nextAt - stop.at),
+      0,
+    );
+    stop.from = i === 0 ? 0 : stops[i - 1].at + stops[i - 1].corner;
+    total +=
+      stop.at -
+      stop.from +
+      pauseOf(stop) +
+      (stop.depth - stop.corner) / verticalSpeed +
+      landLength(stop) +
+      endPauseOf(stop) +
+      liftLength(stop);
+  });
+  const lastEnd = stops.length ? stops.at(-1).at + stops.at(-1).corner : 0;
+  total += Math.max(maxLeft - lastEnd, 0);
+  return { stops, maxLeft, lastEnd, total };
+}
+
+function pauseOf(stop) {
+  return stop.depth > 0 ? startPause : 0;
+}
+
+function endPauseOf(stop) {
+  return stop.depth > 0 ? endPause : 0;
+}
+
+function landLength(stop) {
+  return (stop.corner * Math.PI) / 2 / verticalSpeed;
+}
+
+function liftLength(stop) {
+  return (stop.corner * Math.PI) / 2;
+}
+
+function flowPosition(flow, progress) {
+  let rest = Math.max(progress, 0);
+  let left = 0;
+  const tops = flow.stops.map(() => 0);
+  let done = false;
+  flow.stops.forEach((stop, i) => {
+    if (done) return;
+    const run = stop.at - stop.from;
+    if (rest <= run) {
+      left = stop.from + rest;
+      done = true;
+      return;
+    }
+    rest -= run;
+    left = stop.at;
+    if (rest <= pauseOf(stop)) {
+      done = true;
+      return;
+    }
+    rest -= pauseOf(stop);
+    const straight = stop.depth - stop.corner;
+    if (rest <= straight / verticalSpeed) {
+      tops[i] = rest * verticalSpeed;
+      done = true;
+      return;
+    }
+    rest -= straight / verticalSpeed;
+    const land = landLength(stop);
+    if (rest <= land) {
+      tops[i] =
+        straight + stop.corner * Math.sin((rest / land) * (Math.PI / 2));
+      done = true;
+      return;
+    }
+    rest -= land;
+    tops[i] = stop.depth;
+    if (rest <= endPauseOf(stop)) {
+      done = true;
+      return;
+    }
+    rest -= endPauseOf(stop);
+    const lift = liftLength(stop);
+    if (rest <= lift) {
+      left =
+        stop.at + stop.corner * (1 - Math.cos((rest / lift) * (Math.PI / 2)));
+      done = true;
+      return;
+    }
+    rest -= lift;
+    left = stop.at + stop.corner;
+  });
+  if (!done) left = Math.min(flow.lastEnd + rest, flow.maxLeft);
+  return { left, tops };
+}
+
+function flowDistance(a, b) {
+  return a.tops.reduce(
+    (sum, top, i) => sum + Math.abs(top - b.tops[i]),
+    Math.abs(a.left - b.left),
+  );
+}
+
+function currentFlow() {
+  return {
+    left: horizontalCanvas.scrollLeft,
+    tops: flowScrollers.map((el) => el.scrollTop),
+  };
+}
+
+function nearestProgress(flow, current) {
+  let best = 0;
+  let bestGap = Infinity;
+  for (let p = 0; p <= flow.total; p += 4) {
+    const gap = flowDistance(flowPosition(flow, p), current);
+    if (gap < bestGap) {
+      bestGap = gap;
+      best = p;
+    }
+  }
+  return best;
+}
 
 horizontalCanvas.addEventListener(
   "wheel",
@@ -11,7 +199,21 @@ horizontalCanvas.addEventListener(
 
     event.preventDefault();
     const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
-    horizontalCanvas.scrollLeft += event.deltaY * unit * wheelSpeed;
+    const flow = buildFlow();
+    const current = currentFlow();
+    if (!flowApplied || flowDistance(flowApplied, current) > 2) {
+      flowProgress = nearestProgress(flow, current);
+    }
+    flowProgress = Math.min(
+      Math.max(flowProgress + event.deltaY * unit * wheelSpeed, 0),
+      flow.total,
+    );
+    const next = flowPosition(flow, flowProgress);
+    horizontalCanvas.scrollLeft = next.left;
+    flowScrollers.forEach((el, i) => {
+      el.scrollTop = next.tops[i];
+    });
+    flowApplied = currentFlow();
   },
   { passive: false },
 );
@@ -77,11 +279,15 @@ function measureHero() {
       height: rect.height,
     };
   });
-  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const rem = Number.parseFloat(
+    getComputedStyle(document.documentElement).fontSize,
+  );
   const logoScale =
-    (logoEndSize * rem) / Number.parseFloat(getComputedStyle(homeLink).fontSize);
+    (logoEndSize * rem) /
+    Number.parseFloat(getComputedStyle(homeLink).fontSize);
   const menuScale =
-    (menuEndSize * rem) / Number.parseFloat(getComputedStyle(floaters[1]).fontSize);
+    (menuEndSize * rem) /
+    Number.parseFloat(getComputedStyle(floaters[1]).fontSize);
 
   let x = mobileInline;
   floatTo = floatFrom.map((from, index) => {
@@ -179,7 +385,11 @@ function updateProgressBar(total, scrollY) {
         [
           { transform: freeTransform, easing: "cubic-bezier(0.6, 0, 1, 1)" },
           { transform: snappedTransform, offset: 0.5, easing: "ease-out" },
-          { transform: `translateY(${bottom - 6}px) scaleY(1)`, offset: 0.75, easing: "ease-in" },
+          {
+            transform: `translateY(${bottom - 6}px) scaleY(1)`,
+            offset: 0.75,
+            easing: "ease-in",
+          },
           { transform: snappedTransform },
         ],
         { duration: 420 },
@@ -202,7 +412,7 @@ function updateProgressBar(total, scrollY) {
 document.querySelectorAll(".section-index a").forEach((link) => {
   const section = document.querySelector(link.hash);
   const count = section?.querySelectorAll(
-    ":scope > .project, :scope > .skillrow, :scope > .experience-row",
+    ":scope > .project, :scope > .section-body > .skillrow, :scope > .section-body > .experience-row",
   ).length;
   if (!count) return;
   const label = document.createElement("span");
@@ -237,7 +447,10 @@ function updateGnb() {
     getComputedStyle(horizontalCanvas).scrollPaddingLeft,
   );
   const distance = Math.max(hero.offsetWidth - gnbEdge, 1);
-  const progress = Math.min(Math.max(horizontalCanvas.scrollLeft / distance, 0), 1);
+  const progress = Math.min(
+    Math.max(horizontalCanvas.scrollLeft / distance, 0),
+    1,
+  );
 
   document.documentElement.style.setProperty("--gnb-progress", progress);
   document.body.classList.toggle("is-away", horizontalCanvas.scrollLeft > 8);
@@ -410,3 +623,13 @@ function hintThemeToggle() {
 }
 if (document.readyState === "complete") hintThemeToggle();
 else window.addEventListener("load", hintThemeToggle, { once: true });
+
+function setFillSide(event) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  const side = event.clientX < rect.left + rect.width / 2 ? "left" : "right";
+  event.currentTarget.style.setProperty("--fill-from", side);
+}
+document.querySelectorAll(".stack-list .chip").forEach((chip) => {
+  chip.addEventListener("mouseenter", setFillSide);
+  chip.addEventListener("mouseleave", setFillSide);
+});
