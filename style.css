@@ -11,7 +11,6 @@
   scroll-behavior: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
-  /* GNB 오른쪽 선과 섹션 왼쪽 선이 겹치도록 1px 당김 */
   scroll-padding-left: calc(var(--gnb-width) - 1px);
 }
 .wrap > * {
@@ -29,47 +28,36 @@
   padding-top: 40px;
   padding-bottom: var(--section-bottom);
 }
-/* GNB 배경 = 흐림 띠(.blur-band). PC는 왼쪽 GNB, 모바일은 위쪽 가로 바에 깔림.
-   GNB 쪽으로 갈수록 지나가는 내용이 점점 더 흐려지다가 GNB 영역에서는 같은 흐림을 유지 (물에 젖은 듯 번짐).
-   backdrop-filter는 한 요소에 흐림 정도 하나만 줄 수 있어서, 흐림이 다른 겹 5장을 쌓고
-   겹마다 mask로 맡은 구간만 보이게 함 (--band-dir 방향으로 띠 끝에서부터 잰 길이).
-   부모에 opacity·mask를 주면 안쪽 blur가 뒤 글씨를 못 읽어서, 나타나는 투명도는 겹마다 따로 줌 */
 :root {
-  --blur-zone: 260px; /* PC: GNB 오른쪽 끝 이 너비에서 점점 흐려짐 (모바일은 아래 미디어쿼리에서 따로) */
+  --blur-zone: 260px;
 }
 .blur-band {
-  --band-dir: to left; /* PC: 띠 오른쪽 끝에서부터 왼쪽으로 갈수록 흐려짐 */
+  --band-dir: to left;
   position: fixed;
-  z-index: 19; /* 로고·메뉴가 든 .hero(20)보다 한 칸 아래, 본문보다 위 */
+  z-index: 19;
   top: 0;
   bottom: 0;
   left: 0;
   width: var(--gnb-width);
-  pointer-events: none; /* 아래 링크도 눌리게 */
+  pointer-events: none;
 }
 .blur-band i {
   position: absolute;
   inset: 0;
-  /* PC: GNB 축소가 거의 끝날 때(80%~100%) 나타남 (기존 GNB 배경과 같은 시점) */
   opacity: calc((var(--gnb-progress) - 0.8) * 5);
-  background: var(--band-lift, none); /* 다크 모드 밝기 보정 (global.css) */
+  background: var(--band-lift, none);
   -webkit-mask-image: var(--band);
   mask-image: var(--band);
 }
-/* PC: 흐림 겹은 GNB 오른쪽 끝(다가오는 구간)에만 두고, GNB 안쪽은 그냥 배경색으로 가림.
-   뒤에 완전히 들어간 내용은 보일 필요가 없고, 흐림 계산 면적이 줄어 스크롤이 가벼워짐 */
 @media (min-width: 769px) {
   .blur-band i {
     left: auto;
-    /* 흐림 겹은 아래 배경색이 완전히 짙어지는 지점(1.4배)까지 깔아야 사이에 흐림도 흰색도 없는 틈이 안 생김.
-       GNB 폭보다 길어지면 띠 전체(100%)에서 멈춤. 아래 ::after의 1.4와 항상 같은 숫자로 */
     width: min(calc(var(--blur-zone) * 1.4), 100%);
   }
   .blur-band::after {
     content: "";
     position: absolute;
     inset: 0;
-    /* 오른쪽 끝 흐림 구간은 비우고, 그 왼쪽부터 배경색이 짙어져 GNB 안쪽을 덮음 */
     background: linear-gradient(
       to left,
       transparent var(--blur-zone),
@@ -77,10 +65,9 @@
     );
     opacity: calc(
       (var(--gnb-progress) - 0.8) * 5
-    ); /* 흐림 겹과 같은 시점에 나타남 */
+    );
   }
 }
-/* 젖은 느낌: 흐림에 채도·대비(--band-tone, global.css)를 더해 번진 색·글씨가 뿌옇게 풀리지 않고 진하게 맺힘. 다크는 대비만 + 회색 보정(--band-lift) */
 .blur-band i:nth-child(1) {
   -webkit-backdrop-filter: blur(1px) var(--band-tone);
   backdrop-filter: blur(1px) var(--band-tone);
@@ -131,19 +118,15 @@
   background: var(
     --band-lift-strong,
     none
-  ); /* 다크: 메뉴 바로 뒤는 진하게 가림 (global.css) */
+  );
   --band: linear-gradient(
     var(--band-dir),
     transparent calc(var(--blur-zone) * 0.8),
     black var(--blur-zone),
     black 100%
   );
-  /* 바 영역은 구역 꼭대기와 같은 흐림(10px)을 그대로 유지: 더 세지지 않고 번진 모양 그대로 올라감 */
-  /* 바 영역에만 옅은 배경색: 메뉴 뒤로 번진 글씨가 얼룩처럼 비치지 않게. 아래 구역으로 갈수록 0 */
-  /* background: color-mix(in srgb, var(--paper) 0%, transparent); */
 }
 @media (min-width: 769px) {
-  /* PC 흐림을 모바일보다 조금 더 세게 (모바일 1·2·4·7·10px) */
   .blur-band i:nth-child(1) {
     -webkit-backdrop-filter: blur(2px) var(--band-tone);
     backdrop-filter: blur(2px) var(--band-tone);
@@ -159,7 +142,6 @@
   .blur-band i:nth-child(4) {
     -webkit-backdrop-filter: blur(10px) var(--band-tone);
     backdrop-filter: blur(10px) var(--band-tone);
-    /* 5번 겹을 끈 대신 4번 겹이 GNB 왼쪽 끝까지 이어서 덮음 */
     --band: linear-gradient(
       var(--band-dir),
       transparent calc(var(--blur-zone) * 0.6),
@@ -168,11 +150,9 @@
     );
   }
   .blur-band i:nth-child(5) {
-    /* 다크: PC는 모바일(85%)보다 옅게 30%로 가림 (global.css --band-lift-pc) */
     background: var(--band-lift-pc, none);
     -webkit-backdrop-filter: blur(15px) var(--band-tone);
     backdrop-filter: blur(15px) var(--band-tone);
-    /* GNB 안쪽을 진하게 가리는 겹의 시작 경계를 2배로 넓혀서(흐림 구간의 20% → 40%) 선처럼 보이지 않게 */
     --band: linear-gradient(
       var(--band-dir),
       transparent calc(var(--blur-zone) * 0.6),
@@ -185,11 +165,9 @@
   color: inherit;
   text-decoration-line: none;
 }
-/* 스크롤하면 hero가 그대로 왼쪽 GNB로 줄어듦 */
 body.is-away .hero {
   pointer-events: none;
 }
-/* GNB 상자는 오른쪽 내용 위까지 넓게 깔려 있으니, 실제 글자 링크만 마우스를 받게 함 */
 body.is-away .home-link,
 body.is-away .section-index a {
   pointer-events: auto;
@@ -197,17 +175,10 @@ body.is-away .section-index a {
 body.is-away .section-index a {
   width: auto;
 }
-body.is-away .section-index a.is-dropped {
-  visibility: visible;
-}
-.section-index a.is-dropped {
-  visibility: hidden;
-}
 .section-index {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  /* 스크롤 진행도(--gnb-progress 0→1)에 맞춰 40→24px, 28→20px */
   margin-top: calc(40px - 16px * var(--gnb-progress));
   gap: 2px;
   font-size: calc(1.75rem - 0.5rem * var(--gnb-progress));
@@ -225,12 +196,8 @@ body.is-away .section-index a.is-dropped {
 }
 .section-index a:hover,
 body.is-away .section-index a.is-current {
-  /* font-family: "Instrument Serif", serif;
-  font-style: italic; */
   text-decoration-line: underline;
 }
-/* 메뉴 개수 칩: 메뉴 글씨 오른쪽 위에 작은 회색 칩. 첫 화면 맨 위(body.at-top)에서만 부드럽게 보임.
-   글씨(.nav-label) 끝에 absolute로 붙여서 글씨 폭에 안 끼어듦 (모바일 바 위치 계산이 글씨 폭을 씀) */
 .nav-label {
   position: relative;
 }
@@ -245,7 +212,7 @@ body.is-away .section-index a.is-current {
   color: var(--subtle);
   font-family: Pretendard, sans-serif;
   font-style: normal;
-  font-size: 0.6875rem; /* 11px */
+  font-size: 0.6875rem;
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: 0;
@@ -272,67 +239,36 @@ body.at-top .nav-count {
   letter-spacing: var(--tracking-heading);
   font-weight: 700;
 }
-.role {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
 h1 {
-  /* 로고 서체: Compagnon Roman (fonts/, global.css의 @font-face) */
   font-family: Compagnon, Pretendard, serif;
-  /* GNB로 줄어드는 정도(--gnb-progress 0→1)에 맞춰 7em(112px) → 40px. 끝 크기는 기존 그대로 */
   font-size: calc(7em - (7em - 2.5rem) * var(--gnb-progress));
   letter-spacing: var(--tracking-display);
-  font-weight: 400; /* Compagnon은 Roman 한 굵기라 700이면 가짜 굵게가 됨 (Pretendard일 땐 700) */
+  font-weight: 400;
   max-width: 790px;
   line-height: 1.1;
-  /* Compagnon은 글자 위 빈 공간이 커서 처음 화면에서만 상자를 위로 끌어올려 깎음.
-     GNB로 줄어드는 동안(--gnb-progress 0→1) -0.2em → 0으로 풀려서, 다 줄어들면 여백 0인 원래 위치.
-     모바일은 아래 미디어쿼리의 margin이 덮어씀 */
   margin-top: calc(-0.2em * (1 - var(--gnb-progress)));
-}
-.accent {
-  color: #fff;
-  background-color: #858585;
-  display: inline-block;
-  line-height: 1.3;
-  padding: 0px 2px;
-}
-.english-copy {
-  font-size: 1.0625rem;
-  line-height: 1.5;
-  font-weight: 300;
-  color: var(--muted);
-  margin-top: 14px;
 }
 .intro {
   margin-top: calc(28px * max(0, 1 - var(--gnb-progress) * 2));
   min-width: 560px;
   max-width: 680px;
   padding-right: 100px;
-  color: var(--muted);
+  color: var(--ink);
   font-size: var(--fs-lead);
   font-weight: 350;
   line-height: 1.5;
-  /* 진행도 앞쪽 절반 안에 접힘(높이), 앞쪽 1/3 안에 흐려짐 */
   max-height: calc(
     var(--intro-height, 480px) * max(0, 1 - var(--gnb-progress) * 2)
   );
   overflow: hidden;
   opacity: calc(1 - var(--gnb-progress) * 3);
 }
-.section,
-.next {
-  border-right: 1px solid var(--line);
-}
-/* 마지막 섹션(What's Next + 연락처)은 오른쪽 경계선 없음 */
-.next {
-  border-right: 0;
-}
 .next .contact-links {
   margin-top: 32px;
 }
 .section {
   display: block;
+  border-right: 1px solid var(--line);
   padding-top: var(--section-top);
   padding-bottom: var(--section-bottom);
 }
@@ -343,17 +279,14 @@ h1 {
   line-height: 1.15;
   margin: 0 0 32px;
 }
-/* 섹션 제목: 프로젝트 이름보다 한 단계 크게 */
 .section .block-title {
-  font-family: Compagnon, Pretendard, serif; /* 로고와 같은 Compagnon Roman */
+  font-family: Compagnon, Pretendard, serif;
   font-size: var(--fs-block);
   font-weight: 400;
   letter-spacing: var(--tracking-tight);
   line-height: 1;
   margin: 0 0 46px;
 }
-/* 섹션 제목은 첫 줄 전체, 프로젝트들은 둘째 줄에 가로로.
-   flex-wrap은 제목 너비까지 섹션 너비에 더해져 오른쪽에 여백이 생겨서 grid로 배치 */
 #work {
   display: grid;
   grid-template-rows: auto 1fr;
@@ -369,17 +302,6 @@ h1 {
 #work > .project {
   grid-row: 2;
 }
-.section-title {
-  display: block;
-  flex: 0 0 auto;
-  width: 240px;
-}
-.section-title p {
-  color: var(--muted);
-  font-size: var(--fs-meta);
-  font-weight: 300;
-  margin-top: 12px;
-}
 .project,
 .skillrow,
 .experience-row {
@@ -389,20 +311,18 @@ h1 {
   width: var(--content-width);
 }
 .project {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 0;
   width: calc(var(--project-width) + var(--section-inline));
   padding: 0 0 0 var(--section-inline);
   border-left: 1px solid var(--line);
 }
-.project:first-of-type {
-  width: var(--project-width);
-}
-/* 프로젝트 이름 오른쪽에 날짜·팀 정보, 바로 아래 서비스 설명 */
-/* 프로젝트 머리줄: 이름·팀은 왼쪽, 칩(맡은 영역)은 오른쪽 끝 */
 .project-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center; /* 이름 묶음과 칩을 높이 기준 가운데로 */
+  align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
   margin-bottom: 6px;
@@ -417,24 +337,24 @@ h1 {
 }
 .project .project-title h3 {
   flex: 0 0 auto;
-  margin-bottom: 0; /* .project h3의 아래 여백 16px를 이겨야 머리줄이 안 높아짐 */
+  margin-bottom: 0;
 }
 .project:first-of-type {
+  width: var(--project-width);
   border-left: 0;
   padding-left: 0;
 }
 .project:last-child {
   padding-bottom: 0;
 }
-/* Earlier Experience: 회사 이름 = 프로젝트 이름, 역할 = 팀·역할 줄과 같은 모양 */
 #journey .experience-row .project-title {
-  margin-bottom: 4px; /* 프로젝트 머리줄 아래와 같게 */
+  margin-bottom: 4px;
 }
 #journey .experience-row .project-title h3 {
-  margin-bottom: 0; /* 아래 .project h3의 16px보다 우선 */
+  margin-bottom: 0;
 }
 #journey .experience-row + .experience-row {
-  margin-top: 40px; /* 회사 이름이 커진 만큼 항목 사이도 넓게 */
+  margin-top: 40px;
 }
 .project h3,
 #journey .experience-row h3 {
@@ -445,8 +365,8 @@ h1 {
   margin-bottom: 16px;
 }
 .meta {
-  font-size: 0.875rem; /* 14px, 칩과 같음 */
-  color: var(--ink); /* 본문과 같은 #222 (다크 모드는 흰색) */
+  font-size: 0.875rem;
+  color: var(--ink);
   font-weight: 300;
   line-height: var(--leading-body);
 }
@@ -465,17 +385,14 @@ h1 {
 }
 .project-body .description,
 #journey .experience-row .description {
-  font-size: 1.1rem; /* 서비스·회사 소개 */
-  /* 아래 12px 추가. margin으로 주면 다음 묶음 위 margin(16px)과 겹쳐서 안 먹히므로 padding */
+  font-size: 1.1rem;
 }
-/* 경력에는 묶음(.project-group)이 없어서, 프로젝트의 묶음 사이 16px를 소개 아래에 직접 줌 → 소개와 목록 사이 28px로 같게 */
 #journey .experience-row .description {
   margin-bottom: 12px;
 }
 .project-group + .project-group {
   margin-top: 16px;
 }
-/* 소제목 공통 위계: 프로젝트 소제목(Contributions 등) = Skills 행 제목(Overall 등) = 경력·교육 행 제목 */
 .project-group h4,
 .skillrow h3,
 .experience-row h3 {
@@ -485,18 +402,11 @@ h1 {
   line-height: 1.15;
   margin-bottom: 6px;
 }
-/* 프로젝트는 섹션 높이를 꽉 채우고, 기간·아이콘을 맨 아래로 */
-.project {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  gap: 0;
-}
 .project-note {
   margin-top: auto;
   padding-top: 24px;
-  color: var(--ink); /* 본문과 같은 #222 (다크 모드는 흰색) */
-  font-size: 0.875rem; /* 14px */
+  color: var(--ink);
+  font-size: 0.875rem;
   line-height: var(--leading-body);
 }
 .project-links {
@@ -510,7 +420,6 @@ h1 {
   margin-top: 12px;
   padding-top: 0;
 }
-/* 기간 문구 바로 뒤에 아이콘(16px)을 한 줄로 */
 .project-foot {
   display: flex;
   align-items: center;
@@ -518,10 +427,6 @@ h1 {
   margin-top: auto;
   padding-top: 24px;
 }
-/* Tech Stack 칩: 제목(h4) 아래 간격이 Lesson Learned 제목 아래와 같아 보이도록.
-   목록은 첫 줄 위에 여백(항목 위 2px + 줄 간격 위쪽 반)이 있어 글씨가 h4에서 약 14px 떨어져 보임.
-   칩은 배경 상자가 바로 보여서 9px로 붙어 보이므로 7px 더 내림.
-   margin으로 주면 h4 아래 margin(9px)과 겹쳐서(큰 값 하나만 남음) 안 먹히므로 padding으로 */
 .project-body .chips,
 .skillrow .stack-list {
   padding-top: 7px;
@@ -548,8 +453,6 @@ h1 {
   gap: 6px;
   margin-bottom: 12px;
 }
-/* 칩: 메뉴 개수 칩(.nav-count)과 같은 모양. 테두리 없이 배경만, 모서리 6px, 회색 글씨.
-   여백은 개수 칩(11px 글씨에 위아래 1px·좌우 5px)과 같은 비율(em) */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -557,16 +460,15 @@ h1 {
   border-radius: 6px;
   background: var(--chip);
   color: var(--subtle);
-  font-size: 0.875rem; /* 14px */
+  font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.4;
 }
 .stack {
   font-size: var(--fs-body);
-  color: var(--muted);
+  color: var(--ink);
   line-height: var(--leading-body);
 }
-/* 연락처 링크: 줄어든 GNB 메뉴와 같은 설정 (20px, 굵기 300, 줄 간격 2px, hover 시 이탤릭+밑줄) */
 .contact-links {
   display: flex;
   flex-direction: column;
@@ -588,23 +490,20 @@ h1 {
   text-decoration-line: none;
 }
 .contact-links a:hover {
-  /* font-family: "Instrument Serif", serif;
-  font-style: italic; */
   text-decoration-line: underline;
 }
-/* 목록 공통: 프로젝트 · Earlier Experience · Skills(Overall·Communication) 모두 같은 규칙 */
 .project-body ul,
 #journey .experience-row ul,
 .skillrow ul:not(.stack-list) {
   margin: 0;
   padding-left: 14px;
-  list-style: none; /* 기본 점(::marker)은 높이 조정이 안 돼서 끄고 ::before로 직접 그림 */
+  list-style: none;
 }
 .project-body li,
 #journey .experience-row li,
 .skillrow ul:not(.stack-list) li {
-  position: relative; /* 아래 ::before 점의 기준 */
-  padding-left: 2px; /* 글머리 점과 글씨 사이 */
+  position: relative;
+  padding-left: 2px;
   padding-top: 2px;
 }
 .project-body li + li,
@@ -612,8 +511,6 @@ h1 {
 .skillrow ul:not(.stack-list) li + li {
   margin-top: 4px;
 }
-/* 글머리 점: 기존 점(0.8em 크기의 •)과 같은 크기·가로 위치, 높이만 한글 글자 가운데에 맞춤.
-   기존 점은 글자라서 기준선에 앉아 한글 가운데보다 약 2px 낮았음 */
 .project-body li::before,
 #journey .experience-row li::before,
 .skillrow ul:not(.stack-list) li::before {
@@ -621,36 +518,27 @@ h1 {
   position: absolute;
   top: calc(
     2px + 0.595em
-  ); /* li 위 여백 2px + 첫 줄에서 한글 가운데 높이 - 점 반지름 */
-  left: -0.496em; /* 기존 점과 같은 가로 위치 (글씨 시작에서 약 7.4px 왼쪽) */
-  width: 0.26em; /* 15px 글씨에서 약 3.2px = 기존 점 지름 */
+  );
+  left: -0.496em;
+  width: 0.26em;
   height: 0.26em;
   border-radius: 50%;
   background: var(--ink);
-  /* opacity: 0.8; */
 }
-/* 항목 사이 간격 공통: 프로젝트 안 묶음 사이(16px)와 같게 */
 .skillrow,
 .experience-row {
+  display: block;
+  width: var(--project-width);
   padding: 0;
 }
 .skillrow + .skillrow,
 .experience-row + .experience-row {
   margin-top: 24px;
 }
-/* Skills·Earlier Experience·Education: 항목은 한 줄로 위아래로 쌓고,
-   항목 안에서는 제목(h3) 위, 내용 아래 */
-.skillrow,
-.experience-row {
-  display: block;
-  width: var(--project-width);
-}
-/* Skills·Earlier Experience는 다른 영역보다 1.5배 넓게 */
 #skills .skillrow,
 #journey .experience-row {
   width: calc(var(--project-width) * 1.5);
 }
-/* Skills의 Tech Stack: 프로젝트 칩과 같은 칩으로 옆으로 쭉 나열 (폭이 모자라면 다음 줄로) */
 .stack-list {
   display: flex;
   flex-wrap: wrap;
@@ -659,29 +547,9 @@ h1 {
   padding: 0;
   list-style: none;
 }
-.principles {
-  padding: 0;
-  list-style: none;
-  margin: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px 36px;
-}
-.principles li {
-  line-height: var(--leading-copy);
-}
-.principles strong {
-  display: block;
-  margin-bottom: 6px;
-  font-size: var(--fs-subtitle);
-}
-.principles p {
-  font-size: var(--fs-body);
-  color: var(--muted);
-}
 .experience-row p:not(.meta) {
   font-size: var(--fs-body);
-  color: var(--muted);
+  color: var(--ink);
   font-weight: 300;
   line-height: var(--leading-body);
 }
@@ -690,7 +558,6 @@ h1 {
 }
 .next {
   display: block;
-  /* 제목이 커져도 섹션 너비가 바뀌지 않게 고정 (스크롤 끝 위치가 흔들리지 않도록) */
   width: calc(var(--project-width) * 1.5 + var(--section-inline) * 2);
   padding-top: var(--section-top);
   padding-bottom: 68px;
@@ -699,7 +566,6 @@ h1 {
   font-family: "Compagnon Script", Compagnon, serif;
   font-style: normal;
   font-weight: 400;
-  /* 스크롤 진행도(--next-progress 0→1)에 맞춰 프로젝트 이름 크기 → h1 처음 크기(80px) */
   font-size: calc(
     var(--fs-title) + (var(--fs-display) - var(--fs-title)) *
       var(--next-progress)
@@ -712,13 +578,12 @@ h1 {
 .next p {
   width: 420px;
   margin-top: 32px;
-  color: var(--muted);
+  color: var(--ink);
   font-size: 1.25rem;
   line-height: var(--leading-body);
 }
-/* 다크/라이트 전환 버튼 (왼쪽 GNB 아래쪽 빈 곳에 고정) */
 .read-progress {
-  display: none; /* 모바일에서만 씀 */
+  display: none;
 }
 .theme-toggle {
   position: fixed;
@@ -735,10 +600,6 @@ h1 {
   color: var(--ink);
   cursor: pointer;
 }
-/* 점 아이콘: 라이트 모드에선 꽉 찬 점(누르면 어두워짐), 다크 모드에선 빈 점(누르면 밝아짐) */
-/* 점 아이콘: 한 바퀴 돌고 끝이 안쪽으로 살짝 비껴 지나가는 고리 (끝이 어긋난 오링).
-   그림은 SVG 마스크라 글씨 색(currentColor)을 그대로 따라감.
-   다크 모드에선 반 바퀴 돌아서 어긋난 끝이 반대편으로 감 */
 .theme-toggle::before {
   content: "";
   width: 20px;
@@ -764,24 +625,19 @@ h1 {
 .theme-toggle:focus {
   outline: none;
 }
-/* 키보드로 왔을 때만 표시 (아이콘이 마스크라 아이콘에는 테두리를 못 그려서 버튼에) */
 .theme-toggle:focus-visible {
   outline: 1px solid currentColor;
   outline-offset: -4px;
   border-radius: 4px;
 }
-/* ===== 모바일 (768px 이하): 가로 넘김 대신 아래로 쭉 이어서 보기 ===== */
 @media (max-width: 768px) {
   :root {
     --mobile-inline: 20px;
-    --mobile-bar: 52px; /* 위에 붙는 가로 메뉴 높이 */
-    /* 첫 화면 로고·소개 글용 단위: 넓은 화면에서는 1rem, 좁은 화면에서는 화면 폭에 비례해 함께 줄어듦.
-       로고 "LeeSeora"(5.3배)가 양옆 여백 안에 딱 맞는 폭이 기준 (로고 폭 = 글자 크기 × 4.32, 4.32 × 5.3 = 22.896).
-       로고와 소개 글이 같은 비율로 줄어서 화면이 달라도 소개 글의 줄바꿈 모양과 덩어리감이 같음 */
+    --mobile-bar: 52px;
     --hero-unit: min(1rem, calc((100vw - var(--mobile-inline) * 2) / 22.896));
-    --progress-height: 3px; /* 화면 아래 진행 막대 두께 */
-    --fade-zone: 70px; /* 위 바 아래 이 구간에 들어온 글씨는 점점 투명해짐 */
-    --blur-zone: 40px; /* 바 바로 아래 이 높이의 구역에서 글씨가 점점 더 흐려지며 사라짐 */
+    --progress-height: 3px;
+    --fade-zone: 70px;
+    --blur-zone: 40px;
   }
   html {
     scroll-padding-top: var(--mobile-bar);
@@ -801,30 +657,24 @@ h1 {
     padding-left: var(--mobile-inline);
   }
 
-  /* 첫 화면: PC처럼 로고 → 소개 → 메뉴가 세로로 나열됨.
-     스크롤하면 로고부터 메뉴까지 하나씩 시간차를 두고 위 가로 바 자리로 옮겨 붙음 (main.js가 위치 계산).
-     내용(첫 섹션)이 바에 닿을 때쯤엔 가로 바가 다 완성됨 */
   .hero {
     position: relative;
     z-index: 20;
-    height: var(--hero-height, auto); /* 로고·메뉴가 떠나도 자리는 그대로 */
-    padding-top: 22px; /* 로고 글자 윗선 위치 */
+    height: var(--hero-height, auto);
+    padding-top: 22px;
     padding-bottom: 32px;
   }
   body.is-measuring .hero {
     height: auto;
   }
-  /* 흐림 띠(.blur-band): 위쪽 가로 바 + 그 아래 --blur-zone 구역. 흐림 겹 규칙은 위 공통 */
   .blur-band {
-    --band-dir: to top; /* 띠 아랫변에서부터 위로 갈수록 흐려짐 */
+    --band-dir: to top;
     top: 0;
     right: 0;
     bottom: auto;
     width: auto;
     height: calc(var(--mobile-bar) + var(--blur-zone));
   }
-  /* 흐림 0번 겹 (모바일만): 1번 겹 아래 경계에 아주 옅은 흐림을 좁게 깔아 시작선이 안 보이게.
-     10px 나타남 → 13px 가장 진함 → 16px 사라짐 (띠 아래 끝에서 잰 길이). 흐림 겹보다 먼저 그려짐 */
   .blur-band::before {
     content: "";
     position: absolute;
@@ -837,8 +687,6 @@ h1 {
     -webkit-mask-image: var(--band);
     mask-image: var(--band);
   }
-  /* 흐림 1·2번 겹: 모양 그대로 원래보다 8px 위로 올림 (3번 겹이 빠진 자리를 0·1·2번이 올라가 메움).
-     숫자는 띠 아래 끝에서 위로 잰 길이 (--blur-zone 40px 기준: 0.3 = 12px) */
   .blur-band i:nth-child(1) {
     --band: linear-gradient(
       var(--band-dir),
@@ -846,7 +694,7 @@ h1 {
       black calc(var(--blur-zone) * 0.4),
       black calc(var(--blur-zone) * 0.6),
       transparent calc(var(--blur-zone) * 0.725)
-    ); /* 14px 나타남 → 16~24px 가장 진함 → 29px 사라짐 */
+    );
   }
   .blur-band i:nth-child(2) {
     -webkit-backdrop-filter: blur(3px) var(--band-tone);
@@ -857,13 +705,11 @@ h1 {
       black calc(var(--blur-zone) * 0.6),
       black calc(var(--blur-zone) * 0.8),
       transparent var(--blur-zone)
-    ); /* 16px 나타남 → 24~32px 가장 진함 → 40px 사라짐 */
+    );
   }
-  /* 흐림 3번 겹: 모바일에서는 뺌 (0번 겹이 경계를 맡으면서 중간 단계가 없어도 됨) */
   .blur-band i:nth-child(3) {
     display: none;
   }
-  /* 흐림 4번 겹: 구간 높이를 2/3로 (공통 0.6~1.2 → 가운데 0.9 기준으로 0.7~1.1) */
   .blur-band i:nth-child(4) {
     --band: linear-gradient(
       var(--band-dir),
@@ -874,15 +720,12 @@ h1 {
     );
   }
   .blur-band i {
-    opacity: var(--bar-opacity, 0); /* 바가 나타날 때 같이 */
+    opacity: var(--bar-opacity, 0);
   }
-  /* 흐림 5번 겹만 약하게: 공통 10px → 7px (opacity로 낮추면 안 흐린 글씨가 비쳐서 blur 값으로 조정) */
   .blur-band i:nth-child(5) {
     -webkit-backdrop-filter: blur(7px) var(--band-tone);
     backdrop-filter: blur(7px) var(--band-tone);
   }
-  /* PC GNB와 같은 느낌: 흐림 구역(아래 --blur-zone)은 비우고, 바 영역부터 위로 갈수록 배경색이 짙어짐.
-     PC는 GNB 끝에서 배경색이 약 77%까지 올라가서, 모바일도 화면 맨 위에서 77%로 맞춤 */
   .blur-band::after {
     content: "";
     position: absolute;
@@ -892,14 +735,12 @@ h1 {
       transparent var(--blur-zone),
       color-mix(in srgb, var(--paper) 77%, transparent) 100%
     );
-    opacity: var(--bar-opacity, 0); /* 흐림 겹과 같은 시점에 나타남 */
+    opacity: var(--bar-opacity, 0);
   }
   h1 {
     font-size: calc(
       var(--hero-unit) * 5.1
-    ); /* 넓은 화면 81.6px, 좁으면 화면 폭에 맞춰 줄어듦. 단위 기준(5.3배)보다 살짝 작게 해서 폰에서 오른쪽 여유를 둠 */
-    /* Compagnon은 글자 위아래로 빈 공간이 커서(위 약 0.38em, 아래 약 0.1em)
-       상자를 실제 글자 높이에 맞게 깎음: 로고가 위로 붙고 소개 글과 간격이 원래처럼 */
+    );
     margin: -0.25em 0 -0.1em;
   }
   .intro {
@@ -910,13 +751,12 @@ h1 {
     padding: 0;
     font-size: calc(
       var(--hero-unit) * 1.4
-    ); /* 로고와 같은 비율로 줄어듦 (넓은 화면 22.4px) */
+    );
     line-height: 1.4;
     opacity: var(--intro-opacity, 1);
   }
   .section-index {
     margin-top: 20px;
-    /* margin-left: 20px; */
     font-size: 1.2rem;
   }
   .section-index a {
@@ -924,12 +764,11 @@ h1 {
     min-height: 36px;
   }
 
-  /* 옮겨 가는 중: 로고와 메뉴 하나하나를 화면에 고정하고 transform으로 위치·크기를 움직임 */
   body.is-floating .identity {
     min-height: var(
       --identity-height,
       0
-    ); /* 로고가 떠나도 소개 글이 올라오지 않게 */
+    );
   }
   body.is-floating .identity h1,
   body.is-floating:not(.is-stuck) .section-index a {
@@ -942,15 +781,14 @@ h1 {
     will-change: transform;
   }
 
-  /* 다 붙은 뒤: 메뉴는 진짜 가로 바가 됨 (옆으로 밀어서 넘겨 볼 수 있게) */
   body.is-stuck .section-index {
     position: fixed;
     top: 0;
-    right: 64px; /* 점 버튼 자리(20 + 24 + 20)에서 끝남: 넘친 메뉴는 버튼 뒤로 가려진 것처럼 잘림 */
+    right: 64px;
     left: var(
       --bar-left,
       120px
-    ); /* 로고 오른쪽에서 시작: 옆으로 흘러간 메뉴는 로고 밑으로 안 들어가고 여기서 잘림 */
+    );
     flex-direction: row;
     align-items: center;
     gap: 20px;
@@ -962,8 +800,6 @@ h1 {
     white-space: nowrap;
     scrollbar-width: none;
   }
-  /* 진행 막대: 처음엔 첫 섹션 위 가로줄 자리에 1px 줄로 있다가, 메뉴가 붙기 시작하면 같이
-     아래로 끌려가며 굵어지고, 일정 지점을 넘으면 자석처럼 화면 맨 아래에 탁 붙음 (main.js) */
   .read-progress {
     display: block;
     position: fixed;
@@ -981,7 +817,6 @@ h1 {
     will-change: transform;
     pointer-events: none;
   }
-  /* 첫 섹션 윗줄은 진행 막대가 대신 그림 */
   #work {
     border-top-color: transparent;
   }
@@ -993,8 +828,6 @@ h1 {
     min-height: 0;
   }
   .section-index a.is-current {
-    /* font-family: "Compagnon", serif; */
-    /* font-style: italic; */
     text-decoration-line: underline;
   }
   .theme-toggle {
@@ -1007,31 +840,25 @@ h1 {
     padding: 0 var(--mobile-inline);
   }
 
-  /* 글씨가 위로 올라가 바 아래 구간(--fade-zone)에 들어오면 점점 투명해짐 (가독성).
-     스크롤 연동 애니메이션: 시간 대신 각 요소의 화면 속 위치를 따라 진행됨 (JS 없음).
-     흐려지는 단위는 작게(소제목·목록 한 줄·칩 줄) 잡아서 아직 아래 있는 줄까지 같이 흐려지지 않게 */
   @supports (animation-timeline: view()) {
     .section :is(h2, h3, h4, p, li, .chips, .project-links),
     .next :is(h2, p, li) {
       animation: fade-under-bar linear both;
       animation-timeline: view(
         block var(--mobile-bar) 0
-      ); /* 화면 위 기준선을 바 아래로 */
-      /* 요소 윗변이 기준선 fade-zone 아래에 닿을 때 시작 → 기준선(바 아래)에 닿을 때 끝 */
+      );
       animation-range: contain calc(100% - var(--fade-zone)) contain 100%;
     }
   }
 
-  /* 섹션: 위아래로 쌓고, 섹션 사이는 가로줄 */
   .section,
   .next {
     width: auto;
-    padding-top: 60px; /* 섹션 위 여백 (80 → 60) */
+    padding-top: 60px;
     padding-bottom: 80px;
     border-right: 0;
     border-top: 1px solid var(--line);
   }
-  /* 첫 섹션도 다른 섹션과 같은 60px: 메뉴로 이동했을 때 제목이 바 아래 흐림 구역에 걸리지 않게 */
   #work {
     padding-top: 60px;
   }
@@ -1039,7 +866,6 @@ h1 {
     font-size: 2.75rem;
   }
 
-  /* 프로젝트: 가로 칸 대신 위아래로 */
   #work {
     display: block;
   }
@@ -1050,7 +876,7 @@ h1 {
     border-left: 0;
   }
   .project + .project {
-    margin-top: 80px; /* 프로젝트 사이 48 → 80 */
+    margin-top: 80px;
   }
   .project h3,
   #journey .experience-row h3 {
@@ -1061,7 +887,7 @@ h1 {
     gap: 4px 12px;
   }
   .project-head {
-    column-gap: 8px; /* 좁은 화면에서도 이름·팀과 칩이 한 줄에 들어가게 */
+    column-gap: 8px;
   }
 
   .skillrow,
@@ -1072,15 +898,11 @@ h1 {
   }
 
   .next h2 {
-    font-size: 3rem; /* 모바일 첫 화면 로고(h1)와 같은 크기 */
+    font-size: 3rem;
   }
   .next p {
     width: auto;
   }
-  /* 마지막 섹션 높이를 한 화면으로 강제하던 것 해제 (내용만큼만). 대신 Education은 메뉴 바로 아래까지 못 올라옴
-  .next {
-    min-height: calc(100svh - var(--mobile-bar));
-  } */
 }
 
 @keyframes fade-under-bar {
@@ -1151,7 +973,6 @@ h1 {
   .project h3 {
     font-size: 15pt;
   }
-  .english-copy,
   .stack,
   .project-group h4 {
     font-size: 10pt;
@@ -1170,14 +991,9 @@ h1 {
   .meta {
     font-size: 9pt;
   }
-  .principles,
   .section-index,
-  .next,
-  #values {
+  .next {
     display: none;
-  }
-  .section-title p {
-    font-size: 9pt;
   }
   @page {
     margin: 13mm;
