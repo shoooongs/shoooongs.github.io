@@ -17,7 +17,7 @@
   --ink: #222;
   --line: #dedfda;
   --paper: #fff;
-  --band-tone: saturate(180%) contrast(110%) brightness(95.24%);
+  --band-tone: saturate(180%) brightness(95.45%) contrast(110%);
   --chip: #f5f5f3;
   --subtle: color-mix(in srgb, var(--ink) 75%, transparent);
   --accent: #77901c;
