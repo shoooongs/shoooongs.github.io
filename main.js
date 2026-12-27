@@ -4,7 +4,7 @@ const mobileQuery = window.matchMedia("(max-width: 768px)");
 const isMobile = () => mobileQuery.matches;
 
 const flowScrollers = [
-  ...document.querySelectorAll("#work > .project, .section-body"),
+  ...document.querySelectorAll("#work > .folder-experience, #work > .project, .section-body"),
 ];
 
 const edgeFade = 40;
@@ -577,6 +577,19 @@ document.querySelectorAll(".section-index a").forEach((link) => {
     const target = document.querySelector(link.hash);
     if (!target) return;
 
+    event.preventDefault();
+    target.scrollIntoView(
+      isMobile()
+        ? { behavior: "smooth", block: "start" }
+        : { behavior: "smooth", block: "nearest", inline: "start" },
+    );
+  });
+});
+
+document.querySelectorAll(".folder-project-links a").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    const target = document.querySelector(link.hash);
+    if (!target) return;
     event.preventDefault();
     target.scrollIntoView(
       isMobile()

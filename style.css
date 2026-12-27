@@ -1086,3 +1086,120 @@ h1 {
     margin: 13mm;
   }
 }
+
+/* Project links and collapsible retrospective */
+.project-body .project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 18px;
+  padding: 0;
+}
+.project-body .project-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 15px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.project-link-live { background: var(--ink); color: var(--paper); }
+.project-link-code { background: transparent; color: var(--ink); }
+.project-body .project-link:hover { opacity: .78; }
+.project-link:focus-visible, .lesson-learned summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.lesson-learned > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--fs-subtitle);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.lesson-learned > summary::-webkit-details-marker { display: none; }
+.lesson-learned > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  margin: -3px 4px 0 0;
+  transition: transform 150ms ease;
+}
+.lesson-learned[open] > summary::after { transform: rotate(225deg); margin-top: 3px; }
+.lesson-learned[open] > ul { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .lesson-learned > summary::after { transition: none; } }
+
+/* Project Experience — one shared, interactive resin-folder stage. */
+#work > .folder-experience {
+  grid-row: 2;
+  align-self: stretch;
+  width: clamp(340px, calc(100vw - var(--gnb-width) - 100px), 640px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 15px;
+}
+.folder-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.38;
+  max-height: min(470px, calc(100dvh - 200px));
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.folder-stage canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.folder-stage.is-dragging { cursor: grabbing; }
+.folder-project-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+  font-size: .875rem;
+}
+.folder-project-links a {
+  color: var(--subtle);
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+.folder-project-links a:hover, .folder-project-links a:focus-visible {
+  color: var(--ink); text-decoration: underline;
+}
+.folder-fallback { position: absolute; inset: 0; pointer-events: none; }
+.folder-fallback i {
+  display: block; position: absolute; width: 66%; height: 48%; left: 17%; top: 24%;
+  border-radius: 13px; background: #d6d9d9; box-shadow: 0 10px 20px #0001;
+  transform: translate(-9%, -11%) rotate(-5deg);
+}
+.folder-fallback i::before {
+  content: ""; position: absolute; width: 37%; height: 16%; left: 0; top: -13%;
+  border-radius: 11px 12px 0 0; background: inherit;
+}
+.folder-fallback i:nth-child(2) { transform: translate(8%, 1%) rotate(5deg); background: #e2e3e3; }
+.folder-fallback i:nth-child(3) { transform: translate(-2%, 15%) rotate(-1deg); background: #ebebeb; }
+.folder-stage.is-ready .folder-fallback { display: none; }
+@media (max-width: 768px) {
+  #work > .folder-experience { width: 100%; margin: -15px 0 42px; gap: 10px; }
+  .folder-stage { max-height: none; aspect-ratio: 1.2; }
+}
+@media print { #work > .folder-experience { display: none; } }
