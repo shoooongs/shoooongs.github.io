@@ -2,7 +2,20 @@ import * as THREE from 'three';
 import { mergeVertices, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const stage=document.querySelector('#project-folders');
-const config={depth:.06,bevel:.20,transmission:.17,roughness:.62,dispersion:0,frost:.20};
+const defaults={depth:.06,bevel:.20,transmission:.17,roughness:.62,dispersion:0,frost:.20,
+ color:'#ffffff',tint:'#f0f6f8',opacity:1,
+ exposure:1.12,envIntensity:1.3,keyLight:1.7,shadowOpacity:.68,
+ openAngle:1.1,
+ folders:[
+  {id:'project-snappick',x:-.46,y:-.65,z:.68,rz:-.035},
+  {id:'project-photocard',x:.77,y:.27,z:0,rz:-.09},
+  {id:'project-moviefund',x:-.67,y:.78,z:-.68,rz:.105},
+ ]};
+const saved=window.RESIN_FOLDER_CONFIG||{};
+const {folders:savedFolders,...savedValues}=saved;
+const config={...defaults,...savedValues};
+delete config.folders;
+const homes=(savedFolders||defaults.folders).map(home=>({...home}));
 if(stage){
  let initialized=false;
  const observer=new IntersectionObserver(entries=>{
@@ -20,7 +33,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreferen
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.12;
+renderer.toneMappingExposure=config.exposure;
 const camera=new THREE.PerspectiveCamera(34,1,.1,100);
 camera.position.set(0,-.35,10.5);
 const canvas=renderer.domElement;
@@ -61,7 +74,7 @@ function studioEnvironment() {
   t.dispose(); pmrem.dispose();
 }
 studioEnvironment();
-const keyLight=new THREE.DirectionalLight(0xffffff,1.7); keyLight.position.set(-4,5,7); scene.add(keyLight);
+const keyLight=new THREE.DirectionalLight(0xffffff,config.keyLight); keyLight.position.set(-4,5,7); scene.add(keyLight);
 
 // Continuous rounded folder outline, no separate edge stroke.
 function outline() {
@@ -76,19 +89,32 @@ function outline() {
  s.closePath();
  return s;
 }
-const group=new THREE.Group(); scene.add(group);
+function roundedRect(left,bottom,right,top,radius){
+ const s=new THREE.Shape();
+ s.moveTo(left+radius,bottom); s.lineTo(right-radius,bottom);
+ s.quadraticCurveTo(right,bottom,right,bottom+radius);
+ s.lineTo(right,top-radius); s.quadraticCurveTo(right,top,right-radius,top);
+ s.lineTo(left+radius,top); s.quadraticCurveTo(left,top,left,top-radius);
+ s.lineTo(left,bottom+radius); s.quadraticCurveTo(left,bottom,left+radius,bottom);
+ s.closePath();
+ return s;
+}
+// The front cover is shorter and has no tab, so the tab of the back panel shows.
+const hingeY=-1.55;
+function frontOutline(){return roundedRect(-2.79,hingeY,2.79,.95,.18);}
 const glass=new THREE.MeshPhysicalMaterial({
- color:0xffffff, metalness:0, roughness:config.roughness,
+ color:new THREE.Color(config.color), metalness:0, roughness:config.roughness,
  transmission:config.transmission, thickness:.30, ior:1.48,
- attenuationColor:new THREE.Color('#f0f6f8'), attenuationDistance:12,
+ attenuationColor:new THREE.Color(config.tint), attenuationDistance:12,
  dispersion:config.dispersion, clearcoat:.88, clearcoatRoughness:.055,
- envMapIntensity:1.3, side:THREE.FrontSide
+ envMapIntensity:config.envIntensity, side:THREE.FrontSide
 });
 // Independently adjustable optical art direction, using the same continuous
 // surface. The accent is a localized simulated spectral reflection, not a rim mesh.
 const opticalUniforms = {
  uResinSpectrum: {value:config.dispersion},
  uResinFrost: {value:config.frost},
+ uResinColor: {value:new THREE.Color(config.color)},
 };
 glass.onBeforeCompile = (shader) => {
  Object.assign(shader.uniforms,opticalUniforms);
@@ -105,6 +131,7 @@ glass.onBeforeCompile = (shader) => {
   #include <common>
   uniform float uResinSpectrum;
   uniform float uResinFrost;
+  uniform vec3 uResinColor;
   varying vec3 vResinLocalNormal;
   varying vec3 vResinLocalPosition;
  `).replace('#include <opaque_fragment>',`
@@ -114,7 +141,7 @@ glass.onBeforeCompile = (shader) => {
   // It is controllable even when the main surface is rough or nearly opaque.
   float frostMask=smoothstep(0.38,0.98,face);
   float rearScatter=clamp(uResinFrost/0.75,0.0,1.0);
-  vec3 milk=vec3(1.20,1.25,1.31);
+  vec3 milk=vec3(1.20,1.25,1.31)*uResinColor;
   milk*=0.94+0.06*smoothstep(-1.8,1.8,vResinLocalPosition.y);
   outgoingLight=mix(outgoingLight,milk,0.82*rearScatter*frostMask);
   // A narrow zone on the actual curved surface, not an outline.
@@ -135,6 +162,11 @@ glass.onBeforeCompile = (shader) => {
 };
 glass.customProgramCacheKey = () => 'resin-optics-v3';
 function applyMaterial() {
+ glass.transparent = config.opacity < 1;
+ glass.opacity = config.opacity;
+ glass.color.set(config.color);
+ glass.attenuationColor.set(config.tint);
+ opticalUniforms.uResinColor.value.set(config.color);
  opticalUniforms.uResinSpectrum.value = config.dispersion;
  opticalUniforms.uResinFrost.value = config.frost;
  glass.transmission = config.transmission;
@@ -145,11 +177,10 @@ function applyMaterial() {
  glass.clearcoat = 1 - .65 * config.roughness;
  glass.clearcoatRoughness = Math.min(.65, config.roughness * .65 + .025);
  glass.thickness = config.depth + config.bevel * 1.66;
+ glass.envMapIntensity = config.envIntensity;
  glass.needsUpdate = true;
 }
-let folder;
-function buildGeometry(){
- const shape=outline();
+function buildGeometry(shape=outline()){
  const g0=new THREE.ExtrudeGeometry(shape,{depth:config.depth,bevelEnabled:true,
  bevelThickness:config.bevel*.83,bevelSize:config.bevel,bevelSegments:9,curveSegments:24,steps:1});
  const positions=g0.attributes.position.array;
@@ -169,25 +200,35 @@ function buildGeometry(){
  const g=mergeGeometries([front,side,back],false);
  front.dispose();side.dispose();back.dispose();g0.dispose();
  g.translate(0,0,-config.depth/2);
- if(folder){group.remove(folder);folder.geometry.dispose()}
- folder=new THREE.Mesh(g,glass);folder.renderOrder=2;group.add(folder);
- applyMaterial();
+ return g;
 }
-buildGeometry();
-// Remove the single experiment instance; its geometry and material are shared.
-group.remove(folder);scene.remove(group);
-const geometry=folder.geometry;
-const homes=[
- {id:'project-snappick',x:-.46,y:-.65,z:.68,rz:-.035},
- {id:'project-photocard',x:.77,y:.27,z:0,rz:-.09},
- {id:'project-moviefund',x:-.67,y:.78,z:-.68,rz:.105},
-];
+function buildFront(){
+ const g=buildGeometry(frontOutline());
+ g.translate(0,-hingeY,0);
+ return g;
+}
+let geometry=buildGeometry();
+let frontGeometry=buildFront();
+applyMaterial();
+function panelThickness(){return config.depth+config.bevel*1.66;}
+function layoutParts(item){
+ const thick=panelThickness();
+ item.hinge.position.set(0,hingeY,thick+.03);
+}
 const items=homes.map((home,index)=>{
- const mesh=new THREE.Mesh(geometry,glass);
+ const mesh=new THREE.Group();
+ const back=new THREE.Mesh(geometry,glass);
+ const hinge=new THREE.Group();
+ const front=new THREE.Mesh(frontGeometry,glass);
+ hinge.add(front);mesh.add(back,hinge);
+ const order=(3-index)*2;
+ back.renderOrder=order;front.renderOrder=order+1;
  mesh.position.set(home.x,home.y,home.z);
  mesh.rotation.set(.03,-.035,home.rz);
- mesh.renderOrder=3-index;scene.add(mesh);
- return {mesh,home,target:{...home,rx:.03,ry:-.035},shadow:null};
+ scene.add(mesh);
+ const item={mesh,back,front,hinge,home,open:0,target:{...home,rx:.03,ry:-.035,open:0},shadow:null};
+ layoutParts(item);
+ return item;
 });
 
 // Small soft contact shadows on the underlying surface, without colored outlines.
@@ -202,7 +243,7 @@ ctx.save();ctx.translate(5,7);ctx.filter='blur(7px)';ctx.fillStyle='rgba(58,58,5
 const shadowTex=new THREE.CanvasTexture(scv);shadowTex.colorSpace=THREE.SRGBColorSpace;
 for(const item of items){
  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1024/121,768/121),
-  new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,toneMapped:false,opacity:.68}));
+  new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false,toneMapped:false,opacity:config.shadowOpacity}));
  shadow.position.set(item.home.x+.10,item.home.y-.10,item.home.z-.33);
  shadow.rotation.z=item.home.rz;
  scene.add(shadow);item.shadow=shadow;
@@ -219,13 +260,35 @@ themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:
 const media=matchMedia('(prefers-color-scheme: dark)');media.addEventListener('change',syncTheme);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let pointer=null;let selected=null;let dirty=true;let frameId=0;let visible=true;
+let opened=null;let openTimer=0;
 const raycaster=new THREE.Raycaster(), coords=new THREE.Vector2();
 function projectAt(e){
  const rect=canvas.getBoundingClientRect();
  coords.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
  raycaster.setFromCamera(coords,camera);
- const hit=raycaster.intersectObjects(items.map(i=>i.mesh),false)[0];
- return hit?items.find(i=>i.mesh===hit.object):null;
+ const hit=raycaster.intersectObjects(items.map(i=>i.mesh),true)[0];
+ if(!hit)return null;
+ return items.find(item=>{
+  for(let node=hit.object;node;node=node.parent)if(node===item.mesh)return true;
+  return false;
+ })||null;
+}
+function syncOpen(){
+ for(const item of items){
+  item.target.open=item===opened?1:0;
+ }
+ invalidate();
+}
+function openFolder(item){
+ clearTimeout(openTimer);
+ opened=item;syncOpen();
+ const detail={id:item.home.id};
+ const handled=!window.dispatchEvent(new CustomEvent('resinfolders:open',{detail,cancelable:true}));
+ if(!handled)openTimer=setTimeout(closeFolder,1400);
+}
+function closeFolder(){
+ clearTimeout(openTimer);
+ opened=null;syncOpen();
 }
 const clamp=THREE.MathUtils.clamp;
 stage.addEventListener('pointerdown',e=>{
@@ -235,7 +298,7 @@ stage.addEventListener('pointerdown',e=>{
  stage.setPointerCapture(e.pointerId);
 });
 stage.addEventListener('pointermove',e=>{
- if(!pointer){stage.style.cursor=projectAt(e)?'grab':'default';return;}
+ if(!pointer){stage.style.cursor=projectAt(e)?'pointer':'default';return;}
  if(e.pointerId!==pointer.id)return;
  const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
  if(Math.hypot(dx,dy)>5)pointer.drag=true;
@@ -253,10 +316,10 @@ stage.addEventListener('pointermove',e=>{
 function end(e){
  if(!pointer||e.pointerId!==pointer.id)return;
  const open=e.type==='pointerup'&&!pointer.drag;
- const id=selected.home.id;
  Object.assign(selected.target,selected.home,{rx:.03,ry:-.035});
+ const item=selected;
  pointer=null;selected=null;stage.classList.remove('is-dragging');invalidate();
- if(open)document.querySelector('.folder-project-links a[href="#'+id+'"]')?.click();
+ if(open)openFolder(item);
 }
 stage.addEventListener('pointerup',end);
 stage.addEventListener('pointercancel',end);
@@ -284,6 +347,9 @@ function render(){
    if(Math.abs(mesh.rotation[axis]-target[key])>.0005){moving=true;mesh.rotation[axis]=THREE.MathUtils.lerp(mesh.rotation[axis],target[key],ease);}
    else mesh.rotation[axis]=target[key];
   }
+  if(Math.abs(item.open-target.open)>.001){moving=true;item.open=THREE.MathUtils.lerp(item.open,target.open,reduce.matches?1:.16);}
+  else item.open=target.open;
+  item.hinge.rotation.x=item.open*config.openAngle;
   shadow.position.set(mesh.position.x+.10,mesh.position.y-.10,mesh.position.z-.33);
   shadow.rotation.z=mesh.rotation.z;
  }
@@ -294,4 +360,34 @@ new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);if(
 new ResizeObserver(resize).observe(stage);
 syncTheme();resize();renderer.render(scene,camera);stage.classList.add('is-ready');
 canvas.addEventListener('webglcontextlost',()=>{stage.classList.remove('is-ready');canvas.style.display='none';});
+
+// Live tuning hook used by admin.html.
+window.resinFolders={
+ open(id){const item=items.find(entry=>entry.home.id===id);if(item)openFolder(item);},
+ close:closeFolder,
+ get config(){return {...config,folders:items.map(item=>({...item.home}))};},
+ set(partial){
+  const {folders,...values}=partial;
+  const reshape=('depth' in values&&values.depth!==config.depth)||('bevel' in values&&values.bevel!==config.bevel);
+  Object.assign(config,values);
+  if(reshape){
+   const next=buildGeometry();
+   const nextFront=buildFront();
+   items.forEach(item=>{item.back.geometry=next;item.front.geometry=nextFront;});
+   geometry.dispose();geometry=next;
+   frontGeometry.dispose();frontGeometry=nextFront;
+  }
+  (folders||[]).forEach((folder,index)=>{
+   const item=items[index];if(!item)return;
+   Object.assign(item.home,folder);
+   Object.assign(item.target,item.home,{rx:.03,ry:-.035});
+  });
+  items.forEach(layoutParts);
+  renderer.toneMappingExposure=config.exposure;
+  keyLight.intensity=config.keyLight;
+  items.forEach(item=>{item.shadow.material.opacity=config.shadowOpacity;});
+  applyMaterial();invalidate();
+ },
+};
+window.dispatchEvent(new Event('resinfolders:ready'));
 }

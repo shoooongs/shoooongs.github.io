@@ -586,16 +586,57 @@ document.querySelectorAll(".section-index a").forEach((link) => {
   });
 });
 
+const folderSheet = document.querySelector(".folder-sheet");
+const sheetBody = folderSheet?.querySelector(".folder-sheet-body");
+let sheetReturn = null;
+let sheetTimer = 0;
+
+function openSheet(id) {
+  const article = document.getElementById(id);
+  if (!article || !folderSheet) return false;
+  const copy = article.cloneNode(true);
+  copy.removeAttribute("id");
+  copy.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
+  sheetBody.replaceChildren(copy);
+  sheetBody.scrollTop = 0;
+  clearTimeout(sheetTimer);
+  sheetReturn = document.activeElement;
+  folderSheet.hidden = false;
+  document.documentElement.classList.add("is-sheet-open");
+  requestAnimationFrame(() => folderSheet.classList.add("is-open"));
+  folderSheet.querySelector(".folder-sheet-close").focus({ preventScroll: true });
+  return true;
+}
+
+function closeSheet() {
+  if (!folderSheet || folderSheet.hidden) return;
+  folderSheet.classList.remove("is-open");
+  document.documentElement.classList.remove("is-sheet-open");
+  window.resinFolders?.close();
+  sheetTimer = setTimeout(() => {
+    folderSheet.hidden = true;
+    sheetBody.replaceChildren();
+  }, 480);
+  sheetReturn?.focus?.({ preventScroll: true });
+}
+
+window.addEventListener("resinfolders:open", (event) => {
+  if (openSheet(event.detail.id)) event.preventDefault();
+});
+folderSheet?.addEventListener("click", (event) => {
+  if (event.target.closest("[data-sheet-close]")) closeSheet();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeSheet();
+});
+
 document.querySelectorAll(".folder-project-links a").forEach((link) => {
   link.addEventListener("click", (event) => {
-    const target = document.querySelector(link.hash);
-    if (!target) return;
+    const id = link.hash.slice(1);
+    if (!document.getElementById(id)) return;
     event.preventDefault();
-    target.scrollIntoView(
-      isMobile()
-        ? { behavior: "smooth", block: "start" }
-        : { behavior: "smooth", block: "nearest", inline: "start" },
-    );
+    if (window.resinFolders) window.resinFolders.open(id);
+    else openSheet(id);
   });
 });
 

@@ -455,7 +455,22 @@
         </ul>
       </section>
     </main>
+    <div class="folder-sheet" hidden>
+      <div class="folder-sheet-backdrop" data-sheet-close></div>
+      <section
+        class="folder-sheet-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="프로젝트 상세"
+      >
+        <button class="folder-sheet-close" type="button" data-sheet-close>
+          닫기
+        </button>
+        <div class="folder-sheet-body"></div>
+      </section>
+    </div>
     <script src="main.js"></script>
+    <script defer src="resin-folders/config.js"></script>
     <script defer src="resin-folders/project-folders.bundle.js"></script>
   </body>
 </html>
