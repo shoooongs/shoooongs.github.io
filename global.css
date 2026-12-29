@@ -17,10 +17,13 @@
   --ink: #222;
   --line: #dedfda;
   --paper: #fff;
+  --sheet-dim: #e0e0e0;
+  --live-fill: #000;
   --band-tone: saturate(180%) brightness(95.45%) contrast(110%);
   --chip: #f5f5f3;
   --subtle: color-mix(in srgb, var(--ink) 75%, transparent);
   --accent: #77901c;
+  --focus: color-mix(in srgb, var(--ink) 40%, transparent);
   color-scheme: light;
   --section-inline: 32px;
   --gnb-width: 340px;
@@ -65,6 +68,8 @@
   --ink: #fff;
   --line: #34342f;
   --paper: #161615;
+  --sheet-dim: var(--paper);
+  --live-fill: color-mix(in srgb, var(--ink), var(--paper) 8%);
   --chip: #2a2a27;
   --subtle: color-mix(
     in srgb,
@@ -91,6 +96,8 @@
     --ink: #fff;
     --line: #34342f;
     --paper: #161615;
+    --sheet-dim: var(--paper);
+    --live-fill: color-mix(in srgb, var(--ink), var(--paper) 8%);
     --chip: #2a2a27;
     --subtle: color-mix(
       in srgb,
@@ -152,7 +159,7 @@ button {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 5px;
 }
 
