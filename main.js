@@ -588,8 +588,8 @@ document.querySelectorAll(".section-index a").forEach((link) => {
 
 const folderSheet = document.querySelector(".folder-sheet");
 const sheetBody = folderSheet?.querySelector(".folder-sheet-body");
+const sheetFoot = folderSheet?.querySelector(".folder-sheet-foot");
 let sheetReturn = null;
-let sheetTimer = 0;
 
 function openSheet(id) {
   const article = document.getElementById(id);
@@ -597,14 +597,20 @@ function openSheet(id) {
   const copy = article.cloneNode(true);
   copy.removeAttribute("id");
   copy.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
+  // In the modal, the period line sits in a footer pinned below the scrolling content.
+  copy.querySelectorAll("details").forEach((details) => (details.open = false));
+  const note = copy.querySelector(".project-note");
+  sheetFoot.replaceChildren(...(note ? [note] : []));
+  sheetFoot.hidden = !note;
   sheetBody.replaceChildren(copy);
-  sheetBody.scrollTop = 0;
-  clearTimeout(sheetTimer);
   sheetReturn = document.activeElement;
   folderSheet.hidden = false;
+  // Only a visible box can scroll, so reset the scroll after showing it.
+  sheetBody.scrollTop = 0;
   document.documentElement.classList.add("is-sheet-open");
   requestAnimationFrame(() => folderSheet.classList.add("is-open"));
-  folderSheet.querySelector(".folder-sheet-close").focus({ preventScroll: true });
+  // Focus the dialog itself: focusing the close button would draw its focus ring even after a mouse click.
+  folderSheet.querySelector(".folder-sheet-panel").focus({ preventScroll: true });
   return true;
 }
 
@@ -613,13 +619,59 @@ function closeSheet() {
   folderSheet.classList.remove("is-open");
   document.documentElement.classList.remove("is-sheet-open");
   window.resinFolders?.close();
-  sheetTimer = setTimeout(() => {
-    folderSheet.hidden = true;
-    sheetBody.replaceChildren();
-  }, 480);
+  // The modal has no exit animation, so it goes away at once.
+  folderSheet.hidden = true;
+  sheetBody.replaceChildren();
+  sheetFoot.replaceChildren();
   sheetReturn?.focus?.({ preventScroll: true });
 }
 
+// Clicking a folder brings it to the middle of the screen, beside the side menu on desktop and
+// under the top bar on mobile. A scripted scroll of a fixed length, so it ends before the modal
+// opens: the modal locks the page's scroll, which would cut a longer browser scroll short.
+const centerMs = 600;
+let centerFrame = 0;
+function centerOn(element) {
+  cancelAnimationFrame(centerFrame);
+  const rect = element.getBoundingClientRect();
+  let from, to, max, set;
+  if (isMobile()) {
+    from = window.scrollY;
+    const view = window.innerHeight - mobileBar;
+    to = from + rect.top + rect.height / 2 - (mobileBar + view / 2);
+    // Never stop while the name and menu are still moving into the top bar.
+    to = Math.max(to, floatEnd);
+    max = document.documentElement.scrollHeight - window.innerHeight;
+    set = (value) => window.scrollTo({ top: value, behavior: "instant" });
+  } else {
+    from = horizontalCanvas.scrollLeft;
+    const menu =
+      Number.parseFloat(getComputedStyle(horizontalCanvas).scrollPaddingLeft) || 0;
+    to =
+      from + rect.left + rect.width / 2 - (menu + (window.innerWidth - menu) / 2);
+    max = horizontalCanvas.scrollWidth - horizontalCanvas.clientWidth;
+    set = (value) => {
+      horizontalCanvas.scrollLeft = value;
+    };
+  }
+  to = Math.min(Math.max(to, 0), max);
+  if (Math.abs(to - from) < 1) return;
+  if (reduceMotionQuery.matches) {
+    set(to);
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min((now - start) / centerMs, 1);
+    set(from + (to - from) * easeInOut(t));
+    if (t < 1) centerFrame = requestAnimationFrame(step);
+  };
+  centerFrame = requestAnimationFrame(step);
+}
+window.addEventListener("resinfolders:center", (event) => {
+  event.preventDefault();
+  centerOn(event.detail.element);
+});
 window.addEventListener("resinfolders:open", (event) => {
   if (openSheet(event.detail.id)) event.preventDefault();
 });
@@ -630,13 +682,15 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeSheet();
 });
 
-document.querySelectorAll(".folder-project-links a").forEach((link) => {
-  link.addEventListener("click", (event) => {
-    const id = link.hash.slice(1);
-    if (!document.getElementById(id)) return;
-    event.preventDefault();
-    if (window.resinFolders) window.resinFolders.open(id);
-    else openSheet(id);
+// View mode: stacked like records ("dig") or laid out side by side ("grid").
+const folderViewButtons = document.querySelectorAll(".folder-view");
+folderViewButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    if (!window.resinFolders) return;
+    window.resinFolders.setView(button.dataset.view);
+    folderViewButtons.forEach((other) =>
+      other.setAttribute("aria-pressed", String(other === button)),
+    );
   });
 });
 
@@ -678,12 +732,23 @@ function hintThemeToggle() {
 if (document.readyState === "complete") hintThemeToggle();
 else window.addEventListener("load", hintThemeToggle, { once: true });
 
+// Hover fills sweep in from the side the mouse came from, and back out the side it leaves by.
+function setFillSideOf(element, clientX) {
+  const rect = element.getBoundingClientRect();
+  const side = clientX < rect.left + rect.width / 2 ? "left" : "right";
+  element.style.setProperty("--fill-from", side);
+}
 function setFillSide(event) {
-  const rect = event.currentTarget.getBoundingClientRect();
-  const side = event.clientX < rect.left + rect.width / 2 ? "left" : "right";
-  event.currentTarget.style.setProperty("--fill-from", side);
+  setFillSideOf(event.currentTarget, event.clientX);
 }
 document.querySelectorAll(".stack-list .chip").forEach((chip) => {
   chip.addEventListener("mouseenter", setFillSide);
   chip.addEventListener("mouseleave", setFillSide);
 });
+// The modal's link buttons are copied in fresh each time it opens, so one listener on the body handles them.
+for (const type of ["mouseover", "mouseout"]) {
+  sheetBody?.addEventListener(type, (event) => {
+    const link = event.target.closest(".project-link");
+    if (link && !link.contains(event.relatedTarget)) setFillSideOf(link, event.clientX);
+  });
+}

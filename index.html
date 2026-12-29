@@ -54,19 +54,18 @@
           <a href="#next">What’s Next</a>
         </nav>
       </section>
-      <section class="section" id="work">
-        <h2 class="block-title">Project Experience</h2>
+      <section class="section" id="work" aria-label="Project Experience">
         <div class="folder-experience">
-          <div id="project-folders" class="folder-stage" aria-hidden="true">
-            <div class="folder-fallback"><i></i><i></i><i></i></div>
+          <div id="project-folders" class="folder-stage">
+            <div class="folder-fallback" aria-hidden="true"><i></i><i></i><i></i></div>
           </div>
-          <nav class="folder-project-links" aria-label="프로젝트 바로 보기">
-            <a href="#project-snappick">스냅픽</a>
-            <a href="#project-photocard">최애멍냥</a>
-            <a href="#project-moviefund">무비펀드</a>
-          </nav>
+          <div class="folder-views" role="group" aria-label="폴더 보기 방식">
+            <button class="folder-view" type="button" data-view="dig" aria-pressed="true" aria-label="겹쳐 보기"></button>
+            <button class="folder-view" type="button" data-view="grid" aria-pressed="false" aria-label="나열해 보기"></button>
+          </div>
         </div>
         <article class="project" id="project-snappick">
+          <p class="project-kind">팀 프로젝트</p>
           <div class="project-head">
             <div class="project-title">
               <h3>스냅픽</h3>
@@ -136,10 +135,11 @@
             </section>
           </div>
           <p class="project-note">
-              2026. 10. ~ 2026. 12. · 코드잇 풀스택 14기 팀 프로젝트
+              2026. 10. ~ 2026. 12. · 코드잇 풀스택 14기
             </p>
         </article>
         <article class="project" id="project-photocard">
+          <p class="project-kind">팀 프로젝트</p>
           <div class="project-head">
             <div class="project-title">
               <h3>최애멍냥</h3>
@@ -205,10 +205,11 @@
             </section>
           </div>
           <p class="project-note">
-            2026. 08 – 09 · 코드잇 풀스택 14기 팀 프로젝트
+            2026. 08 – 09 · 코드잇 풀스택 14기
           </p>
         </article>
         <article class="project" id="project-moviefund">
+          <p class="project-kind">팀 프로젝트</p>
           <div class="project-head">
             <div class="project-title">
               <h3>무비펀드</h3>
@@ -262,7 +263,7 @@
               <p class="stack">JavaScript, React, Zustand, Node.js, Express, Prisma, PostgreSQL</p>
             </section>
           </div>
-          <p class="project-note">2026. 07 · 코드잇 풀스택 14기 팀 프로젝트</p>
+          <p class="project-note">2026. 07 · 코드잇 풀스택 14기</p>
         </article>
       </section>
       <section class="section" id="skills">
@@ -459,14 +460,19 @@
       <div class="folder-sheet-backdrop" data-sheet-close></div>
       <section
         class="folder-sheet-panel"
+        tabindex="-1"
         role="dialog"
         aria-modal="true"
         aria-label="프로젝트 상세"
       >
-        <button class="folder-sheet-close" type="button" data-sheet-close>
-          닫기
-        </button>
+        <button
+          class="folder-sheet-close"
+          type="button"
+          aria-label="닫기"
+          data-sheet-close
+        ></button>
         <div class="folder-sheet-body"></div>
+        <div class="folder-sheet-foot" hidden></div>
       </section>
     </div>
     <script src="main.js"></script>

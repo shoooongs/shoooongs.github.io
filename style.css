@@ -331,10 +331,6 @@ h1 {
 .section-body {
   flex: 1 1 auto;
 }
-#work > .block-title {
-  grid-column: 1 / -1;
-  grid-row: 1;
-}
 #work > .project {
   grid-row: 2;
 }
@@ -361,10 +357,22 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  margin-bottom: 6px;
+  margin-bottom: 0;
 }
 .project-head .chips {
   margin-bottom: 0;
+}
+/* Team or personal project, above the title: drawn like the nav's count chip (.nav-count). */
+.project-kind {
+  align-self: flex-start;
+  margin: 0 0 8px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--chip);
+  color: var(--subtle);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.4;
 }
 .project-title {
   display: flex;
@@ -1092,7 +1100,7 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 12px 0 18px;
+  margin: 20px 0;
   padding: 0;
 }
 .project-body .project-link {
@@ -1103,7 +1111,8 @@ h1 {
   gap: 9px;
   padding: 9px 15px;
   border: 1px solid var(--ink);
-  border-radius: 6px;
+  /* Same corner-to-height ratio as the chips (6px on ~17px, about 35%): 44px tall gives 15px. */
+  border-radius: 15px;
   font-size: 0.95rem;
   font-weight: 500;
   line-height: 1.2;
@@ -1111,9 +1120,34 @@ h1 {
 }
 .project-link-live { background: var(--ink); color: var(--paper); }
 .project-link-code { background: transparent; color: var(--ink); }
-.project-body .project-link:hover { opacity: .78; }
+/* Hover: a fill sweeps in from the side the mouse entered, like the Skills chips. */
+.project-body .project-link {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --link-fill: color-mix(in srgb, var(--paper), var(--ink) 8%);
+}
+.project-body .project-link-live {
+  /* Light mode deepens #222 to pure black; dark mode greys the white button a touch. */
+  --link-fill: var(--live-fill);
+}
+.project-body .project-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--link-fill);
+  transform: scaleX(0);
+  transform-origin: var(--fill-from, left);
+  transition: transform 180ms ease;
+}
+.project-body .project-link:hover { opacity: 1; }
+.project-body .project-link:hover::before { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) {
+  .project-body .project-link::before { transition: none; }
+}
 .project-link:focus-visible, .lesson-learned summary:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 .lesson-learned > summary {
@@ -1164,28 +1198,85 @@ h1 {
   width: 100%;
   min-height: 0;
   overflow: hidden;
-  cursor: grab;
   touch-action: pan-y;
 }
-.folder-stage canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-.folder-stage.is-dragging { cursor: grabbing; }
-.folder-project-links {
+.folder-stage canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 420ms ease; }
+.folder-stage.is-ready canvas { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .folder-stage canvas { transition: none; } }
+.folder-views {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 22px;
-  font-size: .875rem;
+  gap: 12px;
 }
-.folder-project-links a {
-  color: var(--subtle);
-  text-decoration: none;
-  text-underline-offset: 4px;
+/* Same icon-button style as the theme toggle: a 20px line icon drawn in the text color. */
+.folder-view {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  opacity: 0.35;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
 }
-.folder-project-links a:hover, .folder-project-links a:focus-visible {
-  color: var(--ink); text-decoration: underline;
+.folder-view::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
 }
-.folder-fallback { position: absolute; inset: 0; pointer-events: none; }
+.folder-view[data-view="dig"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 7.5H17M7 12H19.5M4.5 16.5H15.5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.folder-view[data-view="grid"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.0 4.5H9.1A1.4 1.4 0 0 1 10.5 5.9V9.1A1.4 1.4 0 0 1 9.1 10.5H5.8A1.4 1.4 0 0 1 4.4 9.1V5.9A1.4 1.4 0 0 1 5.8 4.5L9.0 6.0 M16.1 4.5H18.2A1.4 1.4 0 0 1 19.6 5.9V9.1A1.4 1.4 0 0 1 18.2 10.5H14.9A1.4 1.4 0 0 1 13.5 9.1V5.9A1.4 1.4 0 0 1 14.9 4.5L18.1 6.0 M7.0 13.5H9.1A1.4 1.4 0 0 1 10.5 14.9V18.1A1.4 1.4 0 0 1 9.1 19.5H5.8A1.4 1.4 0 0 1 4.4 18.1V14.9A1.4 1.4 0 0 1 5.8 13.5L9.0 15.0 M16.1 13.5H18.2A1.4 1.4 0 0 1 19.6 14.9V18.1A1.4 1.4 0 0 1 18.2 19.5H14.9A1.4 1.4 0 0 1 13.5 18.1V14.9A1.4 1.4 0 0 1 14.9 13.5L18.1 15.0' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.folder-view[aria-pressed="true"], .folder-view:hover { opacity: 1; }
+.folder-view:focus { outline: none; }
+.folder-view:focus-visible { outline: 1px solid currentColor; outline-offset: -2px; border-radius: 4px; }
+/* Without WebGL there are no folders to rearrange. */
+.folder-stage.is-failed + .folder-views { display: none; }
+/* Frosted description pill that follows the mouse over a folder. */
+.folder-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.folder-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--paper) 70%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.08);
+  font: inherit;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  gap: 8px;
+  color: var(--ink);
+  /* Follows the mouse, so it must not catch the pointer itself; the folder under it takes the click. */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.folder-label.is-visible { opacity: 1; }
+.folder-label-name { font-weight: 600; }
+.folder-label-about { color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.folder-label-about:empty { display: none; }
+.folder-label:focus { outline: none; }
+.folder-label:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+.folder-stage.is-failed .folder-labels { display: none; }
+/* Shown only when WebGL is unavailable; normally the stage stays empty until the 3D view fades in. */
+.folder-fallback { position: absolute; inset: 0; pointer-events: none; display: none; }
+.folder-stage.is-failed .folder-fallback { display: block; }
 .folder-fallback i {
   display: block; position: absolute; width: 66%; height: 48%; left: 17%; top: 24%;
   border-radius: 13px; background: #d6d9d9; box-shadow: 0 10px 20px #0001;
@@ -1197,12 +1288,15 @@ h1 {
 }
 .folder-fallback i:nth-child(2) { transform: translate(8%, 1%) rotate(5deg); background: #e2e3e3; }
 .folder-fallback i:nth-child(3) { transform: translate(-2%, 15%) rotate(-1deg); background: #ebebeb; }
-.folder-stage.is-ready .folder-fallback { display: none; }
 @media (max-width: 768px) {
   #work > .folder-experience { width: 100%; margin: -15px 0 42px; gap: 10px; }
   .folder-stage { flex: none; aspect-ratio: 1.2; }
 }
 @media print { #work > .folder-experience { display: none; } }
+/* On screen the projects open only from the folders, in the modal. They still print, and show when WebGL fails. */
+@media screen {
+  #work:not(:has(.folder-stage.is-failed)) > .project { display: none; }
+}
 
 .folder-sheet {
   position: fixed;
@@ -1215,46 +1309,68 @@ h1 {
 .folder-sheet-backdrop {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  /* Appears at once with the panel: no fade. */
+  background: color-mix(in srgb, var(--sheet-dim) 60%, transparent);
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
   opacity: 0;
-  transition: opacity 300ms ease;
 }
+/* A centered modal that fades in while growing slightly. */
 .folder-sheet-panel {
   position: absolute;
-  bottom: 0;
+  top: 50%;
   left: 50%;
   display: flex;
   flex-direction: column;
-  width: min(720px, calc(100vw - 32px));
-  height: min(86dvh, 900px);
-  border: 1px solid var(--line);
-  border-bottom: 0;
-  border-radius: 14px 14px 0 0;
+  width: min(560px, calc(100vw - 32px));
+  /* As tall as its content, up to 86% of the screen: past that the content scrolls inside
+     and the period line stays pinned at the bottom. */
+  max-height: min(86dvh, 900px);
+  border-radius: 8px;
   background: var(--paper);
-  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.08);
-  transform: translate(-50%, 100%);
-  transition: transform 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.12);
+  opacity: 0;
+  /* No motion and no fade: the panel simply appears in place (opacity switches instantly). */
+  transform: translate(-50%, -50%);
 }
 .folder-sheet.is-open .folder-sheet-backdrop {
   opacity: 1;
 }
-.folder-sheet.is-open .folder-sheet-panel {
-  transform: translate(-50%, 0);
+.folder-sheet-panel:focus {
+  outline: none;
 }
+.folder-sheet.is-open .folder-sheet-panel {
+  opacity: 1;
+}
+/* Same line-icon style as the theme toggle and view buttons.
+   Centered in the 48px band above the content, tucked into the top-right corner. */
 .folder-sheet-close {
-  align-self: flex-end;
-  margin: 16px 20px 0;
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--chip);
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--ink);
-  font: inherit;
-  font-size: 0.875rem;
+  opacity: 0.6;
   cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.folder-sheet-close::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 7C10 8.5 14 13 17 18.5M18.5 5.5C14.5 9 9.5 14 6.5 18' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 7C10 8.5 14 13 17 18.5M18.5 5.5C14.5 9 9.5 14 6.5 18' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .folder-sheet-close:hover {
-  border-color: var(--ink);
+  opacity: 1;
 }
 .folder-sheet-close:focus:not(:focus-visible) {
   outline: none;
@@ -1264,25 +1380,39 @@ h1 {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 8px 48px 48px;
+  /* A 48px band on top that holds the close button; the page's inline margin at the sides, its content gap below. */
+  padding: 48px var(--section-inline) var(--content-gap);
 }
 .folder-sheet-body .project {
   width: auto;
   padding: 0;
   border: 0;
 }
+.folder-sheet-foot {
+  flex: none;
+  /* Pinned period line: as far from the bottom-left corner as the close button is from the top-right. */
+  padding: 12px var(--section-inline) var(--section-inline);
+}
+.folder-sheet-foot[hidden] {
+  display: none;
+}
+.folder-sheet-foot .project-note {
+  margin: 0;
+  padding: 0;
+}
 html.is-sheet-open {
   overflow: hidden;
 }
 @media (max-width: 768px) {
   .folder-sheet-panel {
-    width: 100vw;
-    height: 90dvh;
-    border-right: 0;
-    border-left: 0;
+    width: calc(100vw - 24px);
+    max-height: 86dvh;
   }
   .folder-sheet-body {
-    padding: 8px 20px 40px;
+    padding: 48px var(--mobile-inline) var(--content-gap);
+  }
+  .folder-sheet-foot {
+    padding: 12px var(--mobile-inline) var(--mobile-inline);
   }
 }
 @media (prefers-reduced-motion: reduce) {
